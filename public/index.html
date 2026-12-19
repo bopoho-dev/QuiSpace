@@ -66,6 +66,29 @@ body.light ::selection{background:#dcd6ff;color:#2e2855}body.light *{scrollbar-c
 
 body.light{background:#f5f5fa;color:#25263b}body.light .app{gap:12px;max-width:1440px;padding:14px}body.light .panel{border:1px solid #e8e9f2;box-shadow:0 6px 30px #3431500b;border-radius:20px}body.light .sidebar{background:#fff}body.light .brand{letter-spacing:.02em;font-size:21px;color:#34304e}body.light .brand-mark{border-radius:12px;background:#7569dc;box-shadow:none}body.light .chat-item.active{background:#f1efff;border-color:#e7e3ff}body.light .ai-nav{padding:12px;gap:6px;border-top:1px solid #e8e9f2}body.light .ai-nav-btn{border-radius:12px;padding:12px;text-align:left;color:#4d4e65;background:#f7f7fb}body.light .ai-nav-btn:hover{background:#eeecff;color:#5145be}body.light .btn,body.light .icon-btn{border-radius:11px;border-color:#e5e5ef;background:#fff;color:#44465b}body.light .btn.primary{background:#7063da;color:#fff;border-color:#7063da}body.light .chat-header{border-color:#e8e9f2}body.light .ai-view{background:#fafafe}body.light #aiContent{max-width:730px;margin:auto;padding:24px}body.light #aiContent h2{font-size:25px;letter-spacing:-.03em;margin:4px 0 8px}body.light #aiContent h3{font-size:15px;margin:27px 0 10px;color:#55576c}body.light #aiContent p{color:#6b7084;line-height:1.6}body.light #aiContent .ai-card{background:#fff;border:1px solid #e9e9f2;border-radius:16px;padding:17px;box-shadow:0 3px 12px #35305b08}body.light #aiContent .field label{font-weight:650;color:#55576b}body.light #aiContent input,body.light #aiContent select{background:#fff;border:1px solid #dfe1eb;color:#27283c}body.light #aiContent .btn.small{padding:10px 14px;margin:4px 7px 4px 0}body.light .login-screen{background:#f5f5fa}body.light .login-card{background:#fff;border:1px solid #e8e9f2;box-shadow:0 16px 50px #34315012}body.light .invite-code{background:#f5f3ff;color:#393356;border:1px dashed #b5adee}body.light .qs-guide{background:#f0eeff;border-radius:14px;padding:15px 18px;margin:15px 0;color:#514b78;line-height:1.6}@media(max-width:650px){body.light .app{padding:0}body.light .panel{border-radius:0}body.light #aiContent{padding:18px}}
 
+
+.qs-page{max-width:760px;margin:auto;display:grid;gap:16px}
+.qs-hero{background:linear-gradient(120deg,#3e337c,#31546b);color:#fff;border-radius:22px;padding:clamp(16px,4vw,28px);box-shadow:0 12px 24px #352a6530}
+.qs-hero h2{margin:0;font-size:clamp(24px,5vw,34px)}
+.qs-hero p{margin:6px 0 0;color:#f1ecff}
+.qs-hero progress{width:100%;height:9px;margin-top:17px;accent-color:#b8f4dd}
+.qs-progress-label{color:#f1ecff;font-size:13px;margin-top:5px}
+.qs-toolbar{display:flex;flex-wrap:wrap;gap:10px}
+.qs-section,.qs-task,.qs-child{border:1px solid var(--line);border-radius:16px;padding:14px;background:#8881}
+body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;box-shadow:0 5px 16px #302d6209}
+.qs-section h3,.qs-task-group h3{margin:0 0 9px;font-size:16px}
+.qs-muted{color:var(--muted);font-size:13px}
+.qs-task,.qs-child{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.qs-child{width:100%;text-align:left}
+.qs-child:hover,.qs-child:focus-visible{border-color:#8175de}
+.qs-task-copy,.qs-child-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.qs-task-copy small,.qs-child-name small{display:block;margin-top:3px;color:var(--muted)}
+.qs-check{width:23px;height:23px;flex:none;accent-color:#7161d9;cursor:pointer}
+.qs-done .qs-task-copy strong{text-decoration:line-through}
+.qs-state{font-size:12px;padding:5px 9px;border-radius:14px;background:#7772}
+.qs-done .qs-state{background:#4da99032}
+.qs-privacy summary{cursor:pointer}
+@media(max-width:600px){.ai-view{padding:14px}.qs-task,.qs-child{gap:8px;padding:11px}}
 </style>
 </head>
 <body class="light">
@@ -82,7 +105,7 @@ body.light{background:#f5f5fa;color:#25263b}body.light .app{gap:12px;max-width:1
   <div class="brand"><span class="brand-mark">✧</span> QuiSpace</div>
   <div class="sidebar-head"><div class="small-label">МОИ ЧАТЫ</div><div class="toolbar-row"><button id="newDirect" class="btn small" style="flex:1">＋ Личный</button><button id="newGroup" class="btn small" style="flex:1">＋ Группа</button></div></div>
   <div id="chatList" class="chat-list"></div>
-  <div class="ai-nav"><button id="importantNav" class="ai-nav-btn" type="button">✦ Важное</button><button id="plannerNav" class="ai-nav-btn" type="button">✦ Предложения AI</button><button id="qsPlannerNav" class="ai-nav-btn" type="button">✓ Мой планер</button><button id="qsFamilyNav" class="ai-nav-btn" type="button">♧ Семья</button></div>
+  <div class="ai-nav"><button id="qsPlannerNav" class="ai-nav-btn" type="button">✓ Мой планер</button><button id="qsFamilyNav" class="ai-nav-btn" type="button">♧ Семья</button></div>
   <div class="sidebar-bottom"><button id="profileBtn" class="profile-button"><span id="myAvatar" class="avatar">?</span><span class="profile-copy"><b id="myName">Профиль</b><small id="myStatus">Изменить профиль</small></span><span>⚙</span></button><div class="toolbar-row"><button id="themeBtn" class="btn small" style="flex:1">◐ Тема</button><button id="archiveBtn" class="btn small" style="flex:1">Архив</button></div></div>
  </aside>
  <section class="chat-panel panel">
@@ -129,7 +152,7 @@ function dropDeadSession(s){
  const next=state.sessions[0];
  if(next)openSession(next);else{$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden')}
 }
-async function openSession(session,retried=false){state.eventsActive=false;state.eventsAbort?.abort();state.view='chat';$('aiView')?.classList.add('hidden');document.querySelector('.chat-content')?.classList.remove('hidden');document.querySelector('.header-actions')?.classList.remove('hidden');state.session=session;state.key=await deriveKey(session.inviteCode,session.roomId);state.messages=[];state.members=[];state.replyTo=null;showChatApp();$('app').classList.add('chat-open');$('replyBar').classList.add('hidden');$('roomTitle').textContent=session.title||'QuiSpace chat';$('roomStatus').textContent=session.kind==='direct'?'Личный чат':'Групповой чат';$('feed').replaceChildren();saveCurrent();try{const [room,hist]=await Promise.all([api('/api/room'),api('/api/history?limit=500')]);state.members=room.members;state.hasOlder=(hist.messages||[]).length>=500;const me=state.members.find(m=>m.id===session.memberId);if(me){$('myName').textContent=me.name;$('myStatus').textContent=me.status||'Изменить профиль';$('myAvatar').textContent=initials(me.name)}state.pinned=hist.pinned||[];for(const m of hist.messages){m.payload=await decrypt(m);state.messages.push(m)}renderAll();for(const missed of state.messages.filter(m=>m.senderId!==state.session.memberId).slice(-12))analyzeIncomingMessage(missed).catch(()=>{});renderPeople();renderPinned();connectEvents()}catch(e){if(e.status===401){if(!retried){const fresh=await recoverSession(session);if(fresh)return openSession(fresh,true)}return dropDeadSession(session)}$('connStatus').textContent='Ошибка загрузки';toast(e.message)}}
+async function openSession(session,retried=false){state.eventsActive=false;state.eventsAbort?.abort();state.view='chat';$('aiView')?.classList.add('hidden');document.querySelector('.chat-content')?.classList.remove('hidden');document.querySelector('.header-actions')?.classList.remove('hidden');state.session=session;state.key=await deriveKey(session.inviteCode,session.roomId);state.messages=[];state.members=[];state.replyTo=null;showChatApp();$('app').classList.add('chat-open');$('replyBar').classList.add('hidden');$('roomTitle').textContent=session.title||'QuiSpace chat';$('roomStatus').textContent=session.kind==='direct'?'Личный чат':'Групповой чат';$('feed').replaceChildren();saveCurrent();try{const [room,hist]=await Promise.all([api('/api/room'),api('/api/history?limit=500')]);state.members=room.members;state.hasOlder=(hist.messages||[]).length>=500;const me=state.members.find(m=>m.id===session.memberId);if(me){$('myName').textContent=me.name;$('myStatus').textContent=me.status||'Изменить профиль';$('myAvatar').textContent=initials(me.name)}state.pinned=hist.pinned||[];for(const m of hist.messages){m.payload=await decrypt(m);state.messages.push(m)}renderAll();syncPlannerInbox();renderPeople();renderPinned();connectEvents()}catch(e){if(e.status===401){if(!retried){const fresh=await recoverSession(session);if(fresh)return openSession(fresh,true)}return dropDeadSession(session)}$('connStatus').textContent='Ошибка загрузки';toast(e.message)}}
 function renderChatList(){const list=$('chatList');if(!list)return;list.replaceChildren();const items=state.sessions.filter(s=>state.archived===state.archivedIds.has(s.roomId));if(!items.length){const p=document.createElement('p');p.style='color:var(--muted);font-size:12px;padding:8px 12px';p.textContent=state.archived?'Архив пуст':'Пока нет чатов. Создай личный чат или группу.';list.append(p)}for(const s of items){const b=document.createElement('button');b.className='chat-item'+(state.session?.roomId===s.roomId?' active':'');const av=document.createElement('span');av.className='avatar';av.textContent=initials(s.title);const copy=document.createElement('span');copy.className='chat-copy';const name=document.createElement('b');name.textContent=s.title||'QuiSpace chat';const sub=document.createElement('small');sub.textContent=s.kind==='direct'?'Личный чат':'Группа';copy.append(name,sub);b.append(av,copy);b.onclick=()=>openSession(s);list.append(b)}}
 function renderPeople(){const box=$('peopleList');box.replaceChildren();for(const m of state.members){const p=document.createElement('button');p.type='button';p.className='person';p.style.cssText='width:100%;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer';const a=document.createElement('span');a.className='avatar';a.textContent=initials(m.name);const c=document.createElement('span');c.className='person-copy';const n=document.createElement('b');n.textContent=m.name+(m.id===state.session.memberId?' (ты)':'');const st=document.createElement('small');st.textContent=m.status|| (m.online?'В сети':'Был(а) '+time(m.lastSeen));c.append(n,st);const d=document.createElement('i');d.className='online-dot'+(m.online?' on':'');p.append(a,c,d);p.onclick=()=>showContact(m);box.append(p)}}
 function showContacts(){const root=$('modalRoot');root.replaceChildren();const back=createText('div','modal-backdrop'),m=createText('section','modal');m.append(createText('h2','','Участники и контакты'));if(!state.members.length)m.append(createText('p','','В комнате пока никого нет.'));for(const person of state.members){const row=createText('button','person');row.type='button';row.style.cssText='width:100%;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer';const av=createText('span','avatar',initials(person.name));const copy=createText('span','person-copy');copy.append(createText('b','',person.name),createText('small','',person.status||(person.online?'В сети':'Не в сети')));row.append(av,copy);row.onclick=()=>showContact(person);m.append(row)}const close=createText('button','btn','Закрыть');close.style.marginTop='12px';close.onclick=()=>root.replaceChildren();m.append(close);back.append(m);root.append(back)}
@@ -186,14 +209,14 @@ async function loadOlderMessages(){
 function renderTyping(){ $('typing').textContent=[...state.typing.values()].length?[...state.typing.values()].join(', ')+' печатает…':'' }
 async function refreshHistory(){try{const h=await api('/api/history?limit=500');const known=new Set(state.messages.map(m=>m.id));for(const m of h.messages)if(!known.has(m.id)){m.payload=await decrypt(m);state.messages.push(m)}state.messages.sort((a,b)=>a.createdAt-b.createdAt);state.pinned=h.pinned||[];renderAll(false);renderPinned()}catch{}}
 async function connectEvents(){state.eventsActive=true;state.eventsAbort?.abort();state.eventsAbort=new AbortController();const signal=state.eventsAbort.signal;while(state.eventsActive&&!signal.aborted){try{const r=await fetch('/api/events',{headers:{Authorization:'Bearer '+state.session.token},signal});if(r.status===401){state.eventsActive=false;const cur=state.session;const fresh=await recoverSession(cur);if(fresh)openSession(fresh,true);else dropDeadSession(cur);return}if(!r.ok)throw new Error('Нет соединения');$('connStatus').textContent='● Онлайн';$('roomStatus').textContent='На связи';const reader=r.body.getReader(),dec=new TextDecoder();let buf='';while(state.eventsActive&&!signal.aborted){const p=await reader.read();if(p.done)break;buf+=dec.decode(p.value,{stream:true});let k;while((k=buf.indexOf('\n\n'))>=0){const block=buf.slice(0,k);buf=buf.slice(k+2);let ev='message',data='';for(const l of block.split(/\r?\n/)){if(l.startsWith('event:'))ev=l.slice(6).trim();else if(l.startsWith('data:'))data+=l.slice(5).trim()}if(data)await handleEvent(ev,JSON.parse(data))}}if(!signal.aborted)throw new Error('Поток закрыт')}catch(e){if(signal.aborted||!state.eventsActive)break;$('connStatus').textContent='Переподключение…';$('roomStatus').textContent='Соединение восстанавливается';await new Promise(r=>setTimeout(r,1300))}}}
-async function handleEvent(ev,d){if(ev==='ready'){await refreshHistory();postQuiet('/api/read',{});$('connStatus').textContent='● Онлайн'}else if(ev==='message:new'){if(state.messages.some(m=>m.id===d.id))return;d.payload=await decrypt(d);state.messages.push(d);renderAll();if(d.senderId!==state.session.memberId)analyzeIncomingMessage(d).catch(()=>{});if(d.senderId!==state.session.memberId&&document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(d.senderName,{body:d.payload.text||'Отправил(а) файл'});else if(d.senderId!==state.session.memberId)postQuiet('/api/read',{})}else if(ev==='message:updated'){const m=state.messages.find(x=>x.id===d.id);if(m){Object.assign(m,d);m.payload=await decrypt(m);renderAll(false)}}else if(ev==='message:deleted'){const m=state.messages.find(x=>x.id===d.id);if(m){m.deletedAt=d.deletedAt;m.payload={text:'Сообщение удалено'};m.reactions=[];renderAll(false)}}else if(ev==='message:reactions'){const m=state.messages.find(x=>x.id===d.messageId);if(m){m.reactions=d.reactions;renderAll(false)}}else if(ev==='message:pinned'){state.pinned=d.pinned.map(x=>typeof x==='string'?{id:x}:x);for(const m of state.messages)m.pinned=state.pinned.some(p=>p.id===m.id);renderAll(false);renderPinned()}else if(ev==='members:update'){state.members=d;renderPeople()}else if(ev==='member:typing'){if(d.isTyping)state.typing.set(d.memberId,d.name);else state.typing.delete(d.memberId);renderTyping()}else if(ev==='call:signal')handleCallSignal(d)}
+async function handleEvent(ev,d){if(ev==='ready'){await refreshHistory();postQuiet('/api/read',{});$('connStatus').textContent='● Онлайн'}else if(ev==='message:new'){if(state.messages.some(m=>m.id===d.id))return;d.payload=await decrypt(d);state.messages.push(d);renderAll();if(d.senderId!==state.session.memberId&&state.session.kind==='direct')syncPlannerInbox();if(d.senderId!==state.session.memberId&&document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(d.senderName,{body:d.payload.text||'Отправил(а) файл'});else if(d.senderId!==state.session.memberId)postQuiet('/api/read',{})}else if(ev==='message:updated'){const m=state.messages.find(x=>x.id===d.id);if(m){Object.assign(m,d);m.payload=await decrypt(m);renderAll(false)}}else if(ev==='message:deleted'){const m=state.messages.find(x=>x.id===d.id);if(m){m.deletedAt=d.deletedAt;m.payload={text:'Сообщение удалено'};m.reactions=[];renderAll(false)}}else if(ev==='message:reactions'){const m=state.messages.find(x=>x.id===d.messageId);if(m){m.reactions=d.reactions;renderAll(false)}}else if(ev==='message:pinned'){state.pinned=d.pinned.map(x=>typeof x==='string'?{id:x}:x);for(const m of state.messages)m.pinned=state.pinned.some(p=>p.id===m.id);renderAll(false);renderPinned()}else if(ev==='members:update'){state.members=d;renderPeople()}else if(ev==='member:typing'){if(d.isTyping)state.typing.set(d.memberId,d.name);else state.typing.delete(d.memberId);renderTyping()}else if(ev==='call:signal')handleCallSignal(d)}
 function postQuiet(path,body){api(path,body).catch(()=>{})}
 async function sendPayload(payload,session=state.session,key=state.key){const encrypted=await encrypt(payload,key);return api('/api/messages/send',encrypted,session.token)}
 async function sendMessage(){
  if(state.sending)return;const text=$('messageInput').value.trim();if(!text&&!state.pendingAttachments?.length)return;
  const reply=state.replyTo?{id:state.replyTo.id,name:state.replyTo.senderName,text:(state.replyTo.payload?.text||'').slice(0,120)}:null;
  state.sending=true;$('sendBtn').disabled=true;
- try{const payload={text,replyTo:reply,attachments:state.pendingAttachments||[]};await sendPayload(payload);$('messageInput').value='';autosize();state.replyTo=null;state.pendingAttachments=[];$('replyBar').classList.add('hidden');postQuiet('/api/typing',{isTyping:false});suggestCompletedTask(text).catch(()=>{});}
+ try{const payload={text,replyTo:reply,attachments:state.pendingAttachments||[]};await sendPayload(payload);$('messageInput').value='';autosize();state.replyTo=null;state.pendingAttachments=[];$('replyBar').classList.add('hidden');postQuiet('/api/typing',{isTyping:false});}
  catch(e){toast(e.message)}finally{state.sending=false;$('sendBtn').disabled=false}
 }
 function setReply(m){state.replyTo=m;$('replyText').textContent=`Ответ на ${m.senderName}: ${(m.payload?.text||'Файл').slice(0,90)}`;$('replyBar').classList.remove('hidden');$('messageInput').focus()}
@@ -264,66 +287,46 @@ async function acceptCall(){try{const d=state.pendingOffer;if(!d)return;state.ca
 function endCallLocal(){try{state.rtc?.close()}catch{}state.rtc=null;if(state.localStream)state.localStream.getTracks().forEach(t=>t.stop());state.localStream=null;state.remoteStream=null;state.pendingOffer=null;state.iceQueue=[];state.callPeer=null;$('localVideo').srcObject=null;$('remoteVideo').srcObject=null;$('remoteAudio').srcObject=null;$('callOverlay').classList.add('hidden')}
 async function endCall(){if(state.callPeer)callSignal(state.callPeer.id,'end',{}).catch(()=>{});endCallLocal()}
 function toggleTrack(kind){const tracks=state.localStream?.getTracks().filter(t=>t.kind===kind)||[];for(const t of tracks)t.enabled=!t.enabled;toast(kind==='audio'?(tracks[0]?.enabled?'Микрофон включён':'Микрофон выключен'):(tracks[0]?.enabled?'Камера включена':'Камера выключена'))}
-// QuiSpace AI UI FUNCTIONS START
-const AI_PRIORITY_LABEL={high:'Высокий приоритет',medium:'Средний приоритет',low:'Можно позже'};
-function aiActionButton(label,fn,primary=false){const b=createText('button','btn small'+(primary?' primary':''),label);b.type='button';b.onclick=fn;return b;}
-async function loadAiItems(kind){
- const sessions=[...state.sessions];
- const results=await Promise.all(sessions.map(async s=>{try{return await api('/api/ai/items?kind='+encodeURIComponent(kind),null,s.token);}catch{return{items:[]};}}));
- return results.flatMap(x=>x.items||[]).sort((a,b)=>({high:0,medium:1,low:2}[a.priority]??3)-({high:0,medium:1,low:2}[b.priority]??3)||b.created_at-a.created_at);
-}
-async function runAiItemAction(item,action){
- const session=state.sessions.find(s=>s.roomId===item.room_id);if(!session)return toast('Чат-источник больше не сохранён на этом устройстве.');
- try{await api('/api/ai/items/action',{id:item.id,action},session.token);await renderAiView(state.view);}catch(e){toast(e.message)}
-}
-async function jumpToAiSource(item){const session=state.sessions.find(s=>s.roomId===item.room_id);if(!session)return toast('Чат-источник не найден на этом устройстве.');try{await openSession(session);const row=[...document.querySelectorAll('.message-row')].find(el=>el.dataset.messageId===item.message_id);if(row)row.scrollIntoView({behavior:'smooth',block:'center'});else toast('Сообщение старше загруженной истории.');}catch(e){toast('Не удалось открыть исходный чат: '+e.message)}}
-function aiCreateCard(item,kind){
- const card=createText('article','ai-card');
- const title=createText('div','ai-card-title',item.title||'Без названия');card.append(title);
- const meta=createText('div','ai-card-meta',(item.roomTitle||'Чат')+' · '+(item.senderName||'Собеседник')+' · '+new Date(item.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));card.append(meta);
- const pill=createText('span','ai-pill '+(item.priority||'medium'),AI_PRIORITY_LABEL[item.priority]||'Средний приоритет');card.append(pill);
- if(item.reason)card.append(createText('div','ai-card-reason',item.reason));
- if(item.deadline)card.append(createText('div','ai-card-meta','Срок: '+item.deadline));
- const actions=createText('div','ai-card-actions');
- actions.append(aiActionButton('Исходное сообщение',()=>jumpToAiSource(item)));
- if(kind==='important'){
-  const open=aiActionButton('Открыть публикацию',()=>{try{const u=new URL(item.url);if(!['http:','https:'].includes(u.protocol))throw new Error();window.open(u.href,'_blank','noopener,noreferrer');runAiItemAction(item,'open');}catch{toast('Ссылка некорректна.')}},true);actions.append(open);
-  if(item.status!=='read')actions.append(aiActionButton(item.status==='opened'?'Отметить «Прочитал»':'Прочитал',()=>runAiItemAction(item,'read')));
-  else actions.append(createText('span','ai-pill low','✓ Прочитано'));
- }else{
-  if(item.status==='suggested')actions.append(aiActionButton('Добавить в мой планер',()=>qsTaskForm(item),true));
-  else if(item.status==='planned')actions.append(aiActionButton('Отметить выполненным',()=>runAiItemAction(item,'complete'),true));
-  else if(item.status==='completed')actions.append(createText('span','ai-pill low','✓ Выполнено'));
- }
- if(item.status!=='completed'&&item.status!=='read')actions.append(aiActionButton('Скрыть',()=>runAiItemAction(item,'dismiss')));
- card.append(actions);return card;
-}
-async function renderAiView(kind){
- state.view=kind;const root=$('aiContent');root.replaceChildren();
- const head=createText('div','ai-view-head');const left=createText('div');left.append(createText('h2','',kind==='important'?'Важное':'Планер'),createText('p','',kind==='important'?'Публикации, которые QuiSpace AI считает полезными для тебя.':'Задачи, выделенные QuiSpace AI из входящих сообщений.'));head.append(left);const refresh=aiActionButton('↻ Обновить',()=>renderAiView(kind));head.append(refresh);root.append(head);
- const privacy=createText('div','ai-privacy','AI-анализ отправляет расшифрованный текст входящего сообщения на сервер QuiSpace, а затем в Groq. До двух ссылок дополнительно передаются Jina Reader для извлечения открытого текста. Соцсети и закрытые материалы могут быть недоступны. Не отправляй пароли и секретную информацию.');root.append(privacy);
- const loading=createText('div','ai-empty','Загружаю…');root.append(loading);
+let inboxSyncing=false;
+async function syncPlannerInbox(){
+ if(!qsToken||inboxSyncing)return;
+ inboxSyncing=true;
+ const profileToken=qsToken;
+ const headers={'X-Quispace-Token':profileToken};
+ let added=0, failed=false;
  try{
-  const items=await loadAiItems(kind);root.replaceChild(createText('div','ai-card-meta',items.length?(items.length+' элементов'):'Пока ничего нет'),loading);
-  if(!items.length){root.append(createText('div','ai-empty',kind==='important'?'Когда собеседник отправит ссылку, QuiSpace оценит её важность.':'Когда в сообщениях появятся поручения, QuiSpace предложит добавить их сюда.'));return;}
-  for(const item of items){const card=aiCreateCard(item,kind);root.append(card);}
- }catch(e){root.replaceChild(createText('div','ai-empty','Не удалось загрузить раздел: '+e.message),loading);}
+  for(const chat of state.sessions.filter(x=>x.kind==='direct')){
+   if(qsToken!==profileToken)break;
+   const auth={...headers,Authorization:'Bearer '+chat.token};
+   try{
+    const response=await fetch('/api/ai/pending',{headers:auth});
+    if(response.status===401)continue;
+    if(!response.ok)throw new Error('Inbox unavailable');
+    const {messages}=await response.json();
+    if(!messages.length)continue;
+    const key=await deriveKey(chat.inviteCode,chat.roomId);
+    for(const message of messages){
+     if(qsToken!==profileToken)break;
+     const payload=await decrypt(message,key);
+     if(payload.text==='Не удалось расшифровать сообщение')continue;
+     const response=await fetch('/api/ai/analyze',{
+      method:'POST',headers:{...auth,'Content-Type':'application/json'},
+      body:JSON.stringify({messageId:message.id,text:String(payload.text||'').slice(0,12000)})
+     });
+     if(response.status===404)continue;
+     if(!response.ok){failed=true;break;}
+     added+=(await response.json()).added||0;
+    }
+   }catch{failed=true;}
+  }
+ }finally{
+  inboxSyncing=false;
+  const status=$('qsInboxStatus');
+  if(status)status.textContent=failed?'Часть сообщений ещё обрабатывается. QuiSpace попробует снова.':'Поручения из личных чатов появляются здесь автоматически.';
+  if(added&&status&&qsToken===profileToken)qsOpen('planner',null,false);
+ }
 }
-function showAiView(kind){
- if(!state.sessions.length)return toast('Сначала войди хотя бы в один чат.');
- $('app').classList.add('chat-open');state.view=kind;
- document.querySelector('.chat-content').classList.add('hidden');$('searchBar').classList.add('hidden');$('pinnedBar').style.display='none';$('aiView').classList.remove('hidden');document.querySelector('.header-actions').classList.add('hidden');
- $('roomTitle').textContent=kind==='important'?'Важное':'Планер';$('roomStatus').textContent='QuiSpace AI · общий раздел';renderAiView(kind);
-}
-async function analyzeIncomingMessage(message){
- if(message.senderId===state.session.memberId||!message.payload)return;
- const text=[message.payload.text||'',...(message.payload.attachments||[]).map(a=>'[Файл: '+(a.name||'вложение')+']')].filter(Boolean).join('\n').slice(0,12000);
- if(!text.trim())return;
- if(!/(https?:\/\/|сегодня|завтра|послезавтра|срок|дедлайн|контрольн|встреч|урок|задани|зроби|треба|завтра|сьогодні|\bдо\s|сделай|сделать|доделай|доделать|реши|решить|выполни|выполнить|прочитай|прочитать|выучи|выучить|проверь|проверить|подготов|не забудь|напомни|запиши|написать|напиши|вивчи|прочитай|перевір|розвʼяжи|розв’яжи|завдання|домашн)/iu.test(text))return;
- const messageIndex=state.messages.findIndex(m=>m.id===message.id);const context=[];
- try{await api('/api/ai/analyze',{messageId:message.id,text,context},state.session.token);if(state.view==='important'||state.view==='planner')renderAiView(state.view);}catch(e){console.warn('QuiSpace AI analysis:',e.message);}
-}
-// QuiSpace AI UI FUNCTIONS END
+setInterval(syncPlannerInbox,12000);
 
 // QuiSpace profile, family and planner. Account code is a secret, like a password.
 let qsToken=localStorage.getItem('quispace.account.token')||'',qsMe=null,qsChildren=[],qsParents=[];
@@ -331,27 +334,179 @@ async function qsApi(path,body){const r=await fetch('/api/qs/'+path,{method:body
 function qsButton(text,handler){const b=createText('button','btn small',text);b.type='button';b.onclick=handler;return b}
 function qsInput(label,type='text',value=''){const wrap=createText('div','field');wrap.append(createText('label','',label));const i=document.createElement('input');i.type=type;i.value=value;wrap.append(i);return {wrap,input:i}}
 function qsSelect(label,options){const wrap=createText('div','field');wrap.append(createText('label','',label));const select=document.createElement('select');for(const [v,t] of options){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}wrap.append(select);return {wrap,input:select}}
-function qsScreen(title){$('app').classList.add('chat-open');state.view='qs';document.querySelector('.chat-content').classList.add('hidden');$('searchBar').classList.add('hidden');$('pinnedBar').style.display='none';$('aiView').classList.remove('hidden');document.querySelector('.header-actions').classList.add('hidden');$('roomTitle').textContent=title;$('roomStatus').textContent='QuiSpace';$('aiContent').replaceChildren();return $('aiContent')}
-async function qsOpen(view){const root=qsScreen(view==='family'?'Семья':'Мой планер');if(!qsToken){qsLogin(root,view);return}try{const d=await qsApi('me');qsMe=d.user;qsChildren=d.children;qsParents=d.parents||[];if(view==='family')qsFamily(root);else await qsPlanner(root)}catch(e){if(e.status===401){qsToken='';localStorage.removeItem('quispace.account.token');qsLogin(root,view)}else{root.replaceChildren(createText('h2','','Не удалось загрузить'),createText('p','',e.message||'Проверь подключение и попробуй ещё раз.'),qsButton('Попробовать снова',()=>qsOpen(view)))}}}
-function qsLogin(root,view){root.append(createText('h2','','Профиль QuiSpace'),createText('p','', 'У каждого родителя и ребёнка свой профиль для задач. Создай его один раз или войди по личному коду.'));root.append(createText('div','qs-guide','Как начать: 1. Укажи имя и выбери роль. 2. Сохрани личный код. 3. В разделе «Семья» соедини профили родителя и ребёнка.'));const name=qsInput('Имя'),role=qsSelect('Кто ты?', [['parent','Родитель'],['child','Ребёнок']]),code=qsInput('Личный код профиля');root.append(name.wrap,role.wrap,qsButton('Создать профиль',async()=>{try{const d=await qsApi('register',{name:name.input.value,role:role.input.value});qsToken=d.token;localStorage.setItem('quispace.account.token',qsToken);root.replaceChildren(createText('h2','','Сохрани свой личный код'),createText('p','','Это ключ от твоего профиля. Покажи его только себе и сохрани в надёжном месте: восстановить потерянный код нельзя.'),createText('div','invite-code',d.code),qsButton('Скопировать код',()=>navigator.clipboard.writeText(d.code).then(()=>toast('Код скопирован')).catch(()=>toast('Выдели код и скопируй его вручную'))),qsButton('Я сохранил код — продолжить',()=>qsOpen(view)));}catch(e){toast(e.message)}}),code.wrap,qsButton('Войти по коду',async()=>{try{const d=await qsApi('login',{code:code.input.value});qsToken=d.token;localStorage.setItem('quispace.account.token',qsToken);qsOpen(view)}catch(e){toast(e.message)}}))}
-function qsFamily(root){root.append(createText('h2','',qsMe.name+' · '+(qsMe.role==='parent'?'родитель':'ребёнок')));if(qsMe.role==='parent'){root.append(createText('div','qs-guide','Шаг 1. Создай код для ребёнка. После привязки ты сможешь назначать ему задачи и видеть их выполнение.'),createText('p','','Связанные дети: '+(qsChildren.map(x=>x.name).join(', ')||'пока нет')),qsButton('Создать код для ребёнка',async()=>{try{const d=await qsApi('invite',{});const code=createText('div','invite-code',d.code);root.append(createText('p','','Шаг 2. Отправь этот код ребёнку. На его устройстве открой «Семья» и введи код. Он действует 24 часа и используется один раз.'),code,qsButton('Скопировать',()=>navigator.clipboard.writeText(d.code).then(()=>toast('Скопировано'))))}catch(e){toast(e.message)}}))}else{const code=qsInput('Код от родителя');if(qsParents.length)root.append(createText('div','qs-guide','Ты связан с родителем: '+qsParents.map(x=>x.name).join(', ')+'. Общие задачи видны вам обоим.'));root.append(createText('p','','Попроси родителя открыть «Семья» и создать код для ребёнка. Введи этот код ниже, чтобы вы увидели общие задачи.'),code.wrap,qsButton('Привязать родителя',async()=>{try{await qsApi('link',{code:code.input.value});toast('Готово');qsOpen('family')}catch(e){toast(e.message)}}))}root.append(createText('p','','Личные задачи видны только владельцу. Семейные задачи и их статус видны привязанному родителю.'),qsButton('Выйти из профиля',async()=>{try{await qsApi('logout',{})}catch{}qsToken='';localStorage.removeItem('quispace.account.token');qsOpen('family')}))}
-async function qsPlanner(root){root.append(createText('h2','','Мой планер'),createText('div','qs-guide',qsMe.role==='parent'?'Здесь твои дела и общие задачи детей. Чтобы назначить задачу ребёнку, сначала свяжите профили в разделе «Семья».':'Здесь твои дела. Личные задачи видишь только ты; семейные также видит привязанный родитель.'),qsButton('＋ Задача или событие',()=>qsTaskForm()),qsButton('Обновить',()=>qsOpen('planner')));const d=await qsApi('tasks');const items=d.items||[];if(qsMe.role==='parent')for(const child of qsChildren){const tasks=items.filter(x=>x.owner_id===child.id&&x.kind==='task');root.append(createText('p','',child.name+': выполнено '+tasks.filter(x=>x.completed).length+' из '+tasks.length));}const today=new Date().toLocaleDateString('sv-SE');const groups=[['Просрочено',x=>!x.completed&&x.due&&x.due.slice(0,10)<today],['Сегодня',x=>!x.completed&&x.due&&x.due.slice(0,10)===today],['Предстоящие и без срока',x=>!x.completed&&(!x.due||x.due.slice(0,10)>today)],['Выполнено',x=>x.completed]];if(!items.length)root.append(createText('p','','Пока задач нет. Создай первую вручную или из сообщения.'));for(const [title,filter] of groups){const rows=items.filter(filter);if(!rows.length)continue;root.append(createText('h3','',title));for(const x of rows){const card=createText('article','ai-card');card.append(createText('div','ai-card-title',(x.kind==='event'?'◷ ':'✓ ')+x.title),createText('div','ai-card-meta',[x.subject,x.due?.replace('T',' '),x.visibility==='family'?'Семья · '+x.owner_name:'Личное'].filter(Boolean).join(' · ')));if(x.owner_id===qsMe.id){card.append(qsButton(x.completed?'Вернуть':'Выполнено',async()=>{await qsApi('tasks/action',{id:x.id,action:'toggle'});qsOpen('planner')}),qsButton('Удалить',async()=>{if(!confirm('Удалить?'))return;await qsApi('tasks/action',{id:x.id,action:'delete'});qsOpen('planner')}))}root.append(card)}}qsRemind(items)}
-async function qsTaskForm(prefill=''){const aiItem=typeof prefill==='object'&&prefill?prefill:null;const prefillText=aiItem?aiItem.title:String(prefill||'');if(!qsToken){qsOpen('planner');return}try{const d=await qsApi('me');qsMe=d.user;qsChildren=d.children}catch(e){return qsOpen('planner')}const root=qsScreen('Новая задача');root.append(createText('div','qs-guide','Заполни название. Дату и предмет можно добавить по желанию. В конце выбери, кому предназначена задача.'));const title=qsInput('Название','text',prefillText.slice(0,180)),kind=qsSelect('Тип',[['task','Задача'],['event','Событие']]),subject=qsInput('Предмет (необязательно)'),due=qsInput('Дата (необязательно)','date'),dueTime=qsInput('Время (необязательно)','time'),remind=qsSelect('Напомнить',[['0','Нет'],['1','За час (пока открыт QuiSpace)']]);if(aiItem?.deadline){const hint=createText('div','qs-guide','Срок из сообщения: '+aiItem.deadline+'. Проверь дату и время перед сохранением.');root.append(hint);const phrase=aiItem.deadline.toLowerCase();const m=phrase.match(/(?:в\s*)?(\d{1,2}):(\d{2})/);const offset=/послезавтра/.test(phrase)?2:/завтра/.test(phrase)?1:/сегодня/.test(phrase)?0:null;if(offset!==null){const date=new Date(aiItem.sourceCreatedAt||aiItem.created_at);date.setDate(date.getDate()+offset);const pad=n=>String(n).padStart(2,'0');due.input.value=date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate());if(m&&Number(m[1])<24&&Number(m[2])<60)dueTime.input.value=pad(m[1])+':'+pad(m[2]);}}const dest=qsSelect('Кому предназначено',[['private','Только мне'],...(qsMe.role==='child'?[['family','Семья']]:qsChildren.map(x=>[x.id,'Ребёнок: '+x.name]))]);root.append(title.wrap,kind.wrap,subject.wrap,due.wrap,dueTime.wrap,remind.wrap,dest.wrap,qsButton('Сохранить',async()=>{try{if(dueTime.input.value&&!due.input.value)return toast('Укажи дату для выбранного времени.');if(remind.input.value==='1'&&(!due.input.value||!dueTime.input.value))return toast('Для напоминания укажи дату и время.');await qsApi('tasks/create',{title:title.input.value,kind:kind.input.value,subject:subject.input.value,due:due.input.value+(due.input.value&&dueTime.input.value?'T'+dueTime.input.value:''),remind:remind.input.value==='1',visibility:dest.input.value,childId:!['private','family'].includes(dest.input.value)?dest.input.value:undefined});toast('Сохранено');qsOpen('planner')}catch(e){toast(e.message)}}),qsButton('Отмена',()=>qsOpen('planner')))}
-// A suggestion is shown only for the child's own unfinished task. Nothing is completed without confirmation.
-async function suggestCompletedTask(text){
- if(!qsToken||!text||text.includes('?')||/(?:^|[^а-яёіїєґ])(?:не|ещё не|еще не|пока не)\s*(?:сделал|сделала|выполнил|выполнила|закончил|закончила|готово|зробив|зробила)/iu.test(text))return;
- if(!/(?:сделал[аи]?|выполнил[аи]?|закончил[аи]?|доделал[аи]?|решил[аи]?|выучил[аи]?|прочитал[аи]?|зробив|зробила|виконав|виконала|готово)/iu.test(text))return;
- const me=await qsApi('me');if(me.user.role!=='child')return;
- const tasks=(await qsApi('tasks')).items.filter(t=>t.owner_id===me.user.id&&!t.completed&&t.kind==='task');
- const stop=new Set(['сделал','сделала','готово','выполнил','выполнила','закончил','закончила','доделал','доделала','решил','решила','прочитал','прочитала','выучил','выучила','сделать','выполнить','проверить','решить','прочитать','выучить','задание','задания','задал','зробив','зробила','виконав','виконала','домашнее']);
- function words(value){return String(value).toLowerCase().replace(/ё/g,'е').match(/[a-zа-яіїєґ0-9]+/gu)?.filter(w=>w.length>=4&&!stop.has(w))||[]}
- const messageWords=words(text),matches=tasks.filter(task=>{const terms=words(task.title+' '+task.subject);return terms.some(a=>messageWords.some(b=>a===b||(a.length>=5&&b.length>=5&&a.slice(0,5)===b.slice(0,5))))});
- if(!matches.length)return;const root=$('modalRoot');if(root.childElementCount)return;const back=createText('div','modal-backdrop'),modal=createText('section','modal');modal.append(createText('h2','','Ты выполнил задачу?'),createText('p','','Выбери только то, что действительно сделано.'));for(const task of matches.slice(0,5)){const row=createText('div','ai-card');row.append(createText('div','ai-card-title',task.title));const done=qsButton('Отметить выполненной',async()=>{try{await qsApi('tasks/action',{id:task.id,action:'toggle'});row.replaceChildren(createText('div','','✓ Выполнено: '+task.title))}catch(e){toast(e.message)}});row.append(done);modal.append(row)}modal.append(qsButton('Закрыть',()=>root.replaceChildren()));back.append(modal);root.replaceChildren(back);
+function qsScreen(title){
+ $('app').classList.add('chat-open');state.view='qs';
+ document.querySelector('.chat-content').classList.add('hidden');
+ $('searchBar').classList.add('hidden');$('pinnedBar').style.display='none';
+ $('aiView').classList.remove('hidden');document.querySelector('.header-actions').classList.add('hidden');
+ $('roomTitle').textContent=title;$('roomStatus').textContent='QuiSpace';
+ const root=createText('div','qs-page');
+ $('aiContent').replaceChildren(root);
+ return root;
+}
+async function qsOpen(view,child=null,sync=true){
+ const root=qsScreen(child?.name||(view==='family'?'Семья':'Мой планер'));
+ if(!qsToken){qsLogin(root,view);return;}
+ try{
+  const d=await qsApi('me');
+  if(!root.isConnected)return;
+  qsMe=d.user;qsChildren=d.children;qsParents=d.parents||[];
+  if(child){
+   const {items}=await qsApi('children/'+child.id+'/tasks');
+   root.append(qsButton('← Семья',()=>qsOpen('family')));
+   qsTaskList(root,child.name,items,()=>qsOpen('family',child),true);
+  }else if(view==='family'){
+   qsFamily(root);
+  }else{
+   const {items}=await qsApi('tasks');
+   qsTaskList(root,'Мой планер',items,()=>qsOpen('planner'));
+   qsRemind(items);
+  }
+  if(sync)syncPlannerInbox();
+ }catch(e){
+  if(!root.isConnected)return;
+  if(e.status===401){
+   qsToken='';localStorage.removeItem('quispace.account.token');qsLogin(root,view);
+  }else{
+   root.replaceChildren(createText('h2','','Не удалось загрузить'),createText('p','',e.message),qsButton('Попробовать снова',()=>qsOpen(view,child)));
+  }
+ }
+}
+function qsLogin(root,view){root.append(createText('h2','','Профиль QuiSpace'),createText('p','', 'Создай свой профиль или войди по личному коду. Входящие сообщения в личных чатах обрабатываются QuiSpace и при необходимости Groq, чтобы добавить поручения в твой планер.'));root.append(createText('div','qs-guide','Как начать: 1. Укажи имя и выбери роль. 2. Сохрани личный код. 3. В разделе «Семья» соедини профили родителя и ребёнка.'));const name=qsInput('Имя'),role=qsSelect('Кто ты?', [['parent','Родитель'],['child','Ребёнок']]),code=qsInput('Личный код профиля');root.append(name.wrap,role.wrap,qsButton('Создать профиль',async()=>{try{const d=await qsApi('register',{name:name.input.value,role:role.input.value});qsToken=d.token;localStorage.setItem('quispace.account.token',qsToken);root.replaceChildren(createText('h2','','Сохрани свой личный код'),createText('p','','Это ключ от твоего профиля. Покажи его только себе и сохрани в надёжном месте: восстановить потерянный код нельзя.'),createText('div','invite-code',d.code),qsButton('Скопировать код',()=>navigator.clipboard.writeText(d.code).then(()=>toast('Код скопирован')).catch(()=>toast('Выдели код и скопируй его вручную'))),qsButton('Я сохранил код — продолжить',()=>qsOpen(view)));}catch(e){toast(e.message)}}),code.wrap,qsButton('Войти по коду',async()=>{try{const d=await qsApi('login',{code:code.input.value});qsToken=d.token;localStorage.setItem('quispace.account.token',qsToken);qsOpen(view)}catch(e){toast(e.message)}}))}
+function qsFamily(root){
+ const hero=createText('header','qs-hero');
+ hero.append(createText('h2','','Семья'),createText('p','',qsMe.name+' · '+(qsMe.role==='parent'?'родитель':'ребёнок')));
+ root.append(hero);
+ if(qsMe.role==='parent'){
+  const kids=createText('section','qs-section');
+  kids.append(createText('h3','','Мои дети'));
+  if(!qsChildren.length)kids.append(createText('p','qs-muted','Пока никто не привязан. Отправь ребёнку код приглашения.'));
+  for(const child of qsChildren){
+   const card=qsButton('',()=>qsOpen('family',child));
+   card.className='qs-child';
+   const name=createText('span','qs-child-name');
+   name.append(createText('strong','',child.name),createText('small','','Посмотреть задачи'));
+   card.append(createText('span','avatar',initials(child.name)),name,createText('span','','›'));
+   kids.append(card);
+  }
+  root.append(kids);
+  const invite=createText('div','qs-section');
+  const codeBox=createText('div');
+  invite.append(qsButton('Создать код для ребёнка',async()=>{
+   try{
+    const {code}=await qsApi('invite',{});
+    codeBox.replaceChildren(createText('p','qs-muted','Ребёнок вводит этот код в разделе «Семья». Код действует 24 часа и используется один раз.'),
+     createText('div','invite-code',code),
+     qsButton('Скопировать код',()=>navigator.clipboard.writeText(code).then(()=>toast('Скопировано')).catch(()=>toast('Выдели и скопируй код.'))));
+   }catch(e){toast(e.message);}
+  }),codeBox);
+  root.append(invite);
+ }else{
+  const link=createText('section','qs-section');
+  link.append(createText('h3','','Мои родители'));
+  for(const parent of qsParents)link.append(createText('p','',parent.name));
+  link.append(createText('p','qs-muted',qsParents.length?'Привязанные родители видят задачи и их статус в твоём планере.':'Введи код от родителя. После привязки он увидит задачи и их статус в твоём планере.'));
+  const code=qsInput('Код от родителя');
+  link.append(code.wrap,qsButton('Привязать родителя',async()=>{
+   try{await qsApi('link',{code:code.input.value});qsOpen('family');}catch(e){toast(e.message);}
+  }));
+  root.append(link);
+ }
+ root.append(qsButton('Выйти из профиля',async()=>{
+  try{await qsApi('logout',{});}catch{}
+  qsToken='';localStorage.removeItem('quispace.account.token');qsOpen('family');
+ }));
+}
+function qsTaskList(root,title,items,refresh,readOnly=false){
+ const done=items.filter(x=>x.completed).length;
+ const hero=createText('header','qs-hero');
+ const status=createText('p','',readOnly?'Планер ребёнка':'Поручения из личных чатов появляются здесь автоматически.');
+ if(!readOnly)status.id='qsInboxStatus';
+ hero.append(createText('h2','',title),status);
+ const progress=createText('progress');
+ progress.max=Math.max(1,items.length);
+ progress.value=done;
+ progress.setAttribute('aria-label','Выполнение задач');
+ hero.append(progress,createText('div','qs-progress-label','Выполнено '+done+' из '+items.length));
+ const actions=createText('div','qs-toolbar');
+ if(!readOnly){
+  const add=qsButton('＋ Добавить задачу',qsTaskForm);
+  add.classList.add('primary');
+  actions.append(add);
+ }
+ actions.append(qsButton('Обновить',refresh));
+ root.append(hero,actions);
+ const today=new Date().toLocaleDateString('sv-SE');
+ const groups=[
+  ['Просрочено',x=>!x.completed&&x.due&&x.due.slice(0,10)<today],
+  ['Сегодня',x=>!x.completed&&x.due?.slice(0,10)===today],
+  ['Предстоящие и без срока',x=>!x.completed&&(!x.due||x.due.slice(0,10)>today)],
+  ['Выполнено',x=>x.completed]
+ ];
+ if(!items.length)root.append(createText('div','qs-section qs-muted','Пока задач нет.'));
+ for(const [heading,filter] of groups){
+  const rows=items.filter(filter);
+  if(!rows.length)continue;
+  const section=createText('section','qs-task-group');
+  section.append(createText('h3','',heading));
+  for(const task of rows){
+   const card=createText('article','qs-task'+(task.completed?' qs-done':''));
+   const copy=createText('div','qs-task-copy');
+   copy.append(createText('strong','',task.title));
+   const meta=[task.subject,task.due?.replace('T',' '),task.kind==='event'?'Событие':''].filter(Boolean).join(' · ');
+   if(meta)copy.append(createText('small','qs-muted',meta));
+   if(readOnly){
+    card.append(copy,createText('span','qs-state',task.completed?'✓ Выполнено':'К выполнению'));
+   }else{
+    const toggle=createText('input','qs-check');
+    toggle.type='checkbox';toggle.checked=Boolean(task.completed);
+    toggle.setAttribute('aria-label',(task.completed?'Вернуть в список: ':'Отметить выполненной: ')+task.title);
+    toggle.onchange=async()=>{
+     toggle.disabled=true;
+     try{await qsApi('tasks/action',{id:task.id,action:'toggle',completed:toggle.checked});refresh();}
+     catch(e){toggle.checked=Boolean(task.completed);toggle.disabled=false;toast(e.message);}
+    };
+    const remove=qsButton('Удалить',async()=>{
+     if(!confirm('Удалить задачу?'))return;
+     try{await qsApi('tasks/action',{id:task.id,action:'delete'});refresh();}catch(e){toast(e.message);}
+    });
+    card.append(toggle,copy,remove);
+   }
+   section.append(card);
+  }
+  root.append(section);
+ }
+ if(!readOnly){
+  const info=createText('details','qs-muted qs-privacy');
+  info.append(createText('summary','','Как добавляются поручения'),createText('p','','Когда QuiSpace открыт, браузер расшифровывает входящие сообщения в личных чатах. Для распознавания поручений текст обрабатывается сервером QuiSpace и при необходимости передаётся Groq.'));
+  root.append(info);
+ }
+}
+function qsTaskForm(){
+ const root=qsScreen('Новая задача');
+ const form=createText('section','qs-section');
+ const title=qsInput('Название'),kind=qsSelect('Тип',[['task','Задача'],['event','Событие']]);
+ const subject=qsInput('Предмет (необязательно)'),due=qsInput('Дата (необязательно)','date'),dueTime=qsInput('Время (необязательно)','time');
+ const remind=qsSelect('Напомнить',[['0','Нет'],['1','За час (пока открыт QuiSpace)']]);
+ const save=qsButton('Сохранить',async()=>{
+  try{
+   if(dueTime.input.value&&!due.input.value)return toast('Укажи дату для выбранного времени.');
+   if(remind.input.value==='1'&&(!due.input.value||!dueTime.input.value))return toast('Для напоминания укажи дату и время.');
+   await qsApi('tasks/create',{title:title.input.value,kind:kind.input.value,subject:subject.input.value,
+    due:due.input.value+(dueTime.input.value?'T'+dueTime.input.value:''),remind:remind.input.value==='1'});
+   qsOpen('planner');
+  }catch(e){toast(e.message);}
+ });
+ save.classList.add('primary');
+ const actions=createText('div','qs-toolbar');
+ actions.append(save,qsButton('Отмена',()=>qsOpen('planner')));
+ form.append(title.wrap,kind.wrap,subject.wrap,due.wrap,dueTime.wrap,remind.wrap,actions);
+ root.append(form);
 }
 function qsRemind(items){if(!('Notification'in window)||Notification.permission!=='granted')return;for(const x of items){if(!x.remind||x.completed||x.owner_id!==qsMe.id||!x.due)continue;const dt=new Date(x.due).getTime()-Date.now();const key='quispace.reminded.'+x.id;if(dt>0&&dt<=3600000&&!localStorage.getItem(key)){new Notification('QuiSpace: скоро '+x.title,{body:x.due.replace('T',' ')});localStorage.setItem(key,'1')}}}
 setInterval(async()=>{if(qsToken&&qsMe)try{qsRemind((await qsApi('tasks')).items||[])}catch{}},60000);
 
-function init(){renderChatList();$('importantNav').onclick=()=>showAiView('important');$('plannerNav').onclick=()=>showAiView('task');$('qsPlannerNav').onclick=()=>qsOpen('planner');$('qsFamilyNav').onclick=()=>qsOpen('family');$('createDirect').onclick=$('newDirect').onclick=()=>createRoom('direct');$('createGroup').onclick=$('newGroup').onclick=()=>createRoom('group');$('joinBtn').onclick=joinRoom;$('inviteBtn').onclick=()=>showInvite();$('copyCodeSide').onclick=()=>showInvite();$('profileBtn').onclick=profileModal;$('chatMenu').onclick=chatMenu;$('leaveRoom')?.addEventListener('click',leaveRoom);$('archiveBtn').onclick=renderArchive;$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('orbit.theme',document.body.classList.contains('light')?'light':'dark')};$('backBtn').onclick=()=>$('app').classList.remove('chat-open');$('feed').addEventListener('scroll',()=>{if($('feed').scrollTop<70)loadOlderMessages()});$('sendBtn').onclick=sendMessage;$('messageInput').oninput=()=>{autosize();postQuiet('/api/typing',{isTyping:true})};$('messageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}};$('cancelReply').onclick=()=>{state.replyTo=null;$('replyBar').classList.add('hidden')};$('emojiBtn').onclick=()=>{const v=prompt('Вставь эмодзи:', '🙂');if(v){$('messageInput').value+=v;$('messageInput').focus()}};$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{await handleFiles([...e.target.files]);$('fileInput').value='';if(state.pendingAttachments?.length)sendMessage()};$('voiceBtn').onclick=startVoice;$('searchBtn').onclick=()=>{$('searchBar').classList.toggle('hidden');$('searchInput').focus()};$('searchInput').oninput=()=>renderAll(false);$('callAudio').onclick=()=>startCall('audio');$('callVideo').onclick=()=>startCall('video');$('acceptCall').onclick=acceptCall;$('declineCall').onclick=()=>{if(state.callPeer)callSignal(state.callPeer.id,'reject',{}).catch(()=>{});endCallLocal()};$('endCall').onclick=endCall;$('toggleMic').onclick=()=>toggleTrack('audio');$('toggleCamera').onclick=()=>toggleTrack('video');document.body.classList.toggle('light',localStorage.getItem('orbit.theme')!=='dark');if('Notification'in window&&Notification.permission==='default'&&localStorage.getItem('orbit.notifications')!=='asked'){Notification.requestPermission().then(()=>{});localStorage.setItem('orbit.notifications','asked')}
+function init(){renderChatList();$('qsPlannerNav').onclick=()=>qsOpen('planner');$('qsFamilyNav').onclick=()=>qsOpen('family');$('createDirect').onclick=$('newDirect').onclick=()=>createRoom('direct');$('createGroup').onclick=$('newGroup').onclick=()=>createRoom('group');$('joinBtn').onclick=joinRoom;$('inviteBtn').onclick=()=>showInvite();$('copyCodeSide').onclick=()=>showInvite();$('profileBtn').onclick=profileModal;$('chatMenu').onclick=chatMenu;$('leaveRoom')?.addEventListener('click',leaveRoom);$('archiveBtn').onclick=renderArchive;$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('orbit.theme',document.body.classList.contains('light')?'light':'dark')};$('backBtn').onclick=()=>$('app').classList.remove('chat-open');$('feed').addEventListener('scroll',()=>{if($('feed').scrollTop<70)loadOlderMessages()});$('sendBtn').onclick=sendMessage;$('messageInput').oninput=()=>{autosize();postQuiet('/api/typing',{isTyping:true})};$('messageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}};$('cancelReply').onclick=()=>{state.replyTo=null;$('replyBar').classList.add('hidden')};$('emojiBtn').onclick=()=>{const v=prompt('Вставь эмодзи:', '🙂');if(v){$('messageInput').value+=v;$('messageInput').focus()}};$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{await handleFiles([...e.target.files]);$('fileInput').value='';if(state.pendingAttachments?.length)sendMessage()};$('voiceBtn').onclick=startVoice;$('searchBtn').onclick=()=>{$('searchBar').classList.toggle('hidden');$('searchInput').focus()};$('searchInput').oninput=()=>renderAll(false);$('callAudio').onclick=()=>startCall('audio');$('callVideo').onclick=()=>startCall('video');$('acceptCall').onclick=acceptCall;$('declineCall').onclick=()=>{if(state.callPeer)callSignal(state.callPeer.id,'reject',{}).catch(()=>{});endCallLocal()};$('endCall').onclick=endCall;$('toggleMic').onclick=()=>toggleTrack('audio');$('toggleCamera').onclick=()=>toggleTrack('video');document.body.classList.toggle('light',localStorage.getItem('orbit.theme')!=='dark');if('Notification'in window&&Notification.permission==='default'&&localStorage.getItem('orbit.notifications')!=='asked'){Notification.requestPermission().then(()=>{});localStorage.setItem('orbit.notifications','asked')}
  try{const saved=state.sessions[0];if(saved?.token&&saved.inviteCode)openSession(saved).then(()=>{const m=current();$('myName').textContent=m?.name||saved.name;$('myStatus').textContent=m?.status||'Изменить профиль';$('myAvatar').textContent=initials(m?.name||saved.name)}).catch(()=>{})}catch{}
 }
 init();
