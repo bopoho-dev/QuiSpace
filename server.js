@@ -311,7 +311,9 @@ async function handle(req,res){
    for(const item of tasks){
     const title=clean(item?.title,180);if(!title)continue;
     if(urls.length && /^(?:посмотреть|посмотри|открыть|открой|прочитать|прочитай|ознакомиться с|перейти по)\s+(?:(?:эту|цю|по)\s+)?(?:статью|статья|ссылку|ссылка|публикацию|материал|страницу|ссылке)[.! ]*$/iu.test(title))continue;
-    const id=uuidv4();const deadline=typeof item.deadline==='string'?clean(item.deadline,100):null;
+    const id=uuidv4();let deadline=typeof item.deadline==='string'?clean(item.deadline,100):null;
+    // A single leading «сегодня» applies to the listed actions when no other date is present.
+    if(!deadline && /^\s*сегодня(?:\s|[,!:—-])/iu.test(b.text) && !/(завтра|послезавтра|понедельник|вторник|сред[ауе]|четверг|пятниц|суббот|воскресень|\d{1,2}[.\/]\d{1,2})/iu.test(b.text))deadline='сегодня';
     db.prepare('INSERT INTO ai_items(id,room_id,member_id,message_id,kind,title,reason,priority,deadline,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(id,session.room_id,session.member_id,b.messageId,'task',title,clean(item.details,500),validAiPriority(item.priority),deadline,'suggested',t,t);added++;
    }
    db.prepare('UPDATE ai_analyses SET result_json=? WHERE message_id=? AND recipient_member_id=?').run(JSON.stringify({links:links.length,tasks:tasks.length}),b.messageId,session.member_id);
