@@ -323,7 +323,7 @@ async function handle(req,res){
  }
  if(method==='GET'&&route==='/api/ai/items'){
   const kind=url.searchParams.get('kind');if(kind&&!['important','task'].includes(kind))return json(res,400,{error:'Неизвестный раздел.'});
-  const rows=kind?db.prepare('SELECT a.*,r.title AS roomTitle,m.name AS senderName FROM ai_items a LEFT JOIN rooms r ON r.id=a.room_id LEFT JOIN messages x ON x.id=a.message_id LEFT JOIN members m ON m.id=x.sender_id WHERE a.member_id=? AND a.kind=? AND a.status<>\'dismissed\' ORDER BY a.created_at DESC LIMIT 300').all(session.member_id,kind):db.prepare('SELECT a.*,r.title AS roomTitle,m.name AS senderName FROM ai_items a LEFT JOIN rooms r ON r.id=a.room_id LEFT JOIN messages x ON x.id=a.message_id LEFT JOIN members m ON m.id=x.sender_id WHERE a.member_id=? AND a.status<>\'dismissed\' ORDER BY a.created_at DESC LIMIT 300').all(session.member_id);
+  const rows=kind?db.prepare('SELECT a.*,r.title AS roomTitle,m.name AS senderName,x.created_at AS sourceCreatedAt FROM ai_items a LEFT JOIN rooms r ON r.id=a.room_id LEFT JOIN messages x ON x.id=a.message_id LEFT JOIN members m ON m.id=x.sender_id WHERE a.member_id=? AND a.kind=? AND a.status<>\'dismissed\' ORDER BY a.created_at DESC LIMIT 300').all(session.member_id,kind):db.prepare('SELECT a.*,r.title AS roomTitle,m.name AS senderName,x.created_at AS sourceCreatedAt FROM ai_items a LEFT JOIN rooms r ON r.id=a.room_id LEFT JOIN messages x ON x.id=a.message_id LEFT JOIN members m ON m.id=x.sender_id WHERE a.member_id=? AND a.status<>\'dismissed\' ORDER BY a.created_at DESC LIMIT 300').all(session.member_id);
   return json(res,200,{items:rows});
  }
  if(method==='POST'&&route==='/api/ai/items/action'){
