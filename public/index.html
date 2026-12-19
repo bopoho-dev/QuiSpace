@@ -254,7 +254,35 @@ async function loadOlderMessages(){
 function renderTyping(){ $('typing').textContent=[...state.typing.values()].length?[...state.typing.values()].join(', ')+' печатает…':'' }
 async function refreshHistory(){try{const h=await api('/api/history?limit=500');const known=new Set(state.messages.map(m=>m.id));for(const m of h.messages)if(!known.has(m.id)){m.payload=await decrypt(m);state.messages.push(m)}state.messages.sort((a,b)=>a.createdAt-b.createdAt);state.pinned=h.pinned||[];renderAll(false);renderPinned()}catch{}}
 async function connectEvents(){state.eventsActive=true;state.eventsAbort?.abort();state.eventsAbort=new AbortController();const signal=state.eventsAbort.signal;while(state.eventsActive&&!signal.aborted){try{const r=await fetch('/api/events',{headers:{Authorization:'Bearer '+state.session.token},signal});if(r.status===401){state.eventsActive=false;const cur=state.session;const fresh=await recoverSession(cur);if(fresh)openSession(fresh,true);else dropDeadSession(cur);return}if(!r.ok)throw new Error('Нет соединения');$('connStatus').textContent='● Онлайн';$('roomStatus').textContent='На связи';const reader=r.body.getReader(),dec=new TextDecoder();let buf='';while(state.eventsActive&&!signal.aborted){const p=await reader.read();if(p.done)break;buf+=dec.decode(p.value,{stream:true});let k;while((k=buf.indexOf('\n\n'))>=0){const block=buf.slice(0,k);buf=buf.slice(k+2);let ev='message',data='';for(const l of block.split(/\r?\n/)){if(l.startsWith('event:'))ev=l.slice(6).trim();else if(l.startsWith('data:'))data+=l.slice(5).trim()}if(data)await handleEvent(ev,JSON.parse(data))}}if(!signal.aborted)throw new Error('Поток закрыт')}catch(e){if(signal.aborted||!state.eventsActive)break;$('connStatus').textContent='Переподключение…';$('roomStatus').textContent='Соединение восстанавливается';await new Promise(r=>setTimeout(r,1300))}}}
-async function handleEvent(ev,d){if(ev==='ready'){await refreshHistory();postQuiet('/api/read',{});$('connStatus').textContent='● Онлайн'}else if(ev==='message:new'){if(state.messages.some(m=>m.id===d.id))return;d.payload=await decrypt(d);state.messages.push(d);renderAll();if(d.senderId!==state.session.memberId&&state.session.kind==='direct')syncPlannerInbox();if(d.senderId!==state.session.memberId&&!document.hidden)postQuiet('/api/read',{})}else if(ev==='message:updated'){const m=state.messages.find(x=>x.id===d.id);if(m){Object.assign(m,d);m.payload=await decrypt(m);renderAll(false)}}else if(ev==='message:deleted'){const m=state.messages.find(x=>x.id===d.id);if(m){m.deletedAt=d.deletedAt;m.payload={text:'Сообщение удалено'};m.reactions=[];renderAll(false)}}else if(ev==='message:reactions'){const m=state.messages.find(x=>x.id===d.messageId);if(m){m.reactions=d.reactions;renderAll(false)}}else if(ev==='message:pinned'){state.pinned=d.pinned.map(x=>typeof x==='string'?{id:x}:x);for(const m of state.messages)m.pinned=state.pinned.some(p=>p.id===m.id);renderAll(false);renderPinned()}else if(ev==='members:update'){state.members=d;renderPeople()}else if(ev==='member:typing'){if(d.isTyping)state.typing.set(d.memberId,d.name);else state.typing.delete(d.memberId);renderTyping()}else if(ev==='call:signal')handleCallSignal(d)}
+// Browsers allow audio only after the user interacts with the page.
+let messageAudio=null;
+function unlockMessageAudio(){
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  if(!messageAudio)messageAudio=new AudioContextClass();
+  if(messageAudio.state==='suspended')messageAudio.resume().catch(()=>{});
+ }catch{}
+}
+document.addEventListener('pointerdown',unlockMessageAudio,{passive:true});
+document.addEventListener('keydown',unlockMessageAudio);
+function playMessageSound(){
+ if(!messageAudio||messageAudio.state!=='running')return;
+ try{
+  const time=messageAudio.currentTime;
+  const gain=messageAudio.createGain();
+  const tone=messageAudio.createOscillator();
+  tone.type='sine';
+  tone.frequency.setValueAtTime(740,time);
+  tone.frequency.setValueAtTime(990,time+0.10);
+  gain.gain.setValueAtTime(0.001,time);
+  gain.gain.exponentialRampToValueAtTime(0.10,time+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001,time+0.24);
+  tone.connect(gain);gain.connect(messageAudio.destination);
+  tone.start(time);tone.stop(time+0.25);
+ }catch{}
+}
+async function handleEvent(ev,d){if(ev==='ready'){await refreshHistory();postQuiet('/api/read',{});$('connStatus').textContent='● Онлайн'}else if(ev==='message:new'){if(state.messages.some(m=>m.id===d.id))return;d.payload=await decrypt(d);state.messages.push(d);renderAll();if(d.senderId!==state.session.memberId&&!document.hidden)playMessageSound();if(d.senderId!==state.session.memberId&&state.session.kind==='direct')syncPlannerInbox();if(d.senderId!==state.session.memberId&&!document.hidden)postQuiet('/api/read',{})}else if(ev==='message:updated'){const m=state.messages.find(x=>x.id===d.id);if(m){Object.assign(m,d);m.payload=await decrypt(m);renderAll(false)}}else if(ev==='message:deleted'){const m=state.messages.find(x=>x.id===d.id);if(m){m.deletedAt=d.deletedAt;m.payload={text:'Сообщение удалено'};m.reactions=[];renderAll(false)}}else if(ev==='message:reactions'){const m=state.messages.find(x=>x.id===d.messageId);if(m){m.reactions=d.reactions;renderAll(false)}}else if(ev==='message:pinned'){state.pinned=d.pinned.map(x=>typeof x==='string'?{id:x}:x);for(const m of state.messages)m.pinned=state.pinned.some(p=>p.id===m.id);renderAll(false);renderPinned()}else if(ev==='members:update'){state.members=d;renderPeople()}else if(ev==='member:typing'){if(d.isTyping)state.typing.set(d.memberId,d.name);else state.typing.delete(d.memberId);renderTyping()}else if(ev==='call:signal')handleCallSignal(d)}
 function postQuiet(path,body){api(path,body).catch(()=>{})}
 async function sendPayload(payload,session=state.session,key=state.key){const encrypted=await encrypt(payload,key);return api('/api/messages/send',encrypted,session.token)}
 async function sendMessage(){

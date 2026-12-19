@@ -4,7 +4,7 @@ self.addEventListener('push',event=>{
  try{data=event.data?.json()||{};}catch{}
  event.waitUntil(self.registration.showNotification(data.title||'QuiSpace',{
   body:data.body||'Открой QuiSpace.',icon:'/icon-192.png',badge:'/icon-192.png',
-  data:{url:data.url||'/'},tag:'quispace-'+Date.now()
+  silent:false,data:{url:data.url||'/'},tag:'quispace-'+Date.now()
  }));
 });
 self.addEventListener('notificationclick',event=>{
