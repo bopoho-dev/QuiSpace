@@ -109,6 +109,28 @@ body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;
  .chat-item{min-height:58px}
  .btn,.icon-btn{touch-action:manipulation}
 }
+[hidden]{display:none!important}
+.message-menu{position:relative;margin:4px 0}
+.message-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:30px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;list-style:none;color:var(--muted)}
+.message-menu-toggle::-webkit-details-marker{display:none}
+.message-menu .message-tools{opacity:1;display:flex;flex-wrap:wrap;max-width:100%;margin:6px 0;gap:5px}
+.message-menu .tool{min-height:36px}
+.message-row.mine .message-menu{text-align:right}
+.message-row.mine .message-tools{justify-content:flex-end;text-align:left}
+@media(max-width:650px){
+ .chat-header{gap:6px;padding:0 8px}
+ .chat-header .room-icon{display:none}
+ .header-copy{overflow:hidden}
+ .header-copy b,.header-copy small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .header-actions{gap:4px;flex:none}
+ .header-actions #inviteBtn{display:none}
+ .header-actions .icon-btn,.chat-header #backBtn{padding:0;width:40px;height:42px;flex:none}
+ .message-row{max-width:95%}
+ .stack{max-width:100%}
+ .message-tools{max-width:100%;white-space:normal}
+ .composer textarea{min-width:0;font-size:16px}
+ .hint span:first-child{display:none}
+}
 </style>
 </head>
 <body class="light">
@@ -181,7 +203,10 @@ function readStatus(m){const others=state.members.filter(x=>x.id!==m.senderId);i
 function createText(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function renderAll(scroll=true){const feed=$('feed');feed.replaceChildren();const q=$('searchInput').value.trim().toLowerCase();const arr=state.messages.filter(m=>!q||(m.payload?.text||'').toLowerCase().includes(q)||(m.payload?.attachments||[]).some(a=>(a.name||'').toLowerCase().includes(q)));if(!arr.length){const e=createText('div','empty');e.append(createText('div','star','✧'),createText('h3','',q?'Ничего не найдено':'Пока тихо'),createText('p','',q?'Попробуй другой запрос.':'Отправь первое сообщение или пригласи собеседника.'));feed.append(e);return}let last='';for(const m of arr){const d=day(m.createdAt);if(d!==last){feed.append(createText('div','date-sep',d));last=d}const mine=m.senderId===state.session.memberId;const row=createText('div','message-row'+(mine?' mine':''));row.dataset.messageId=m.id;if(!mine)row.append(createText('div','message-avatar',initials(m.senderName)));const stack=createText('div','stack');if(!mine)stack.append(createText('div','sender',m.senderName));const bubble=createText('div','bubble'+(m.deletedAt?' deleted':''));if(m.payload?.forwarded&&!m.deletedAt)bubble.append(createText('div','reply-quote','↪ Переслано'));if(m.payload?.replyTo&&!m.deletedAt){const quote=createText('div','reply-quote',`${m.payload.replyTo.name}: ${m.payload.replyTo.text}`);bubble.append(quote)}const txt=createText('div','bubble-text',m.deletedAt?'Сообщение удалено':(m.payload?.text||''));bubble.append(txt);if(m.payload?.attachments&&!m.deletedAt)for(const a of m.payload.attachments)renderAttachment(bubble,a);const meta=createText('div','meta',time(m.createdAt)+(m.editedAt?' · изменено':'')+(m.pinned?' · закреплено':'')+(mine?' · '+readStatus(m):''));bubble.append(meta);stack.append(bubble);
  if(m.reactions?.length&&!m.deletedAt){const rs=createText('div','reactions');for(const r of m.reactions){const bt=createText('button','reaction'+(r.mine?' mine':''),`${r.emoji} ${r.count}`);bt.onclick=()=>toggleReaction(m.id,r.emoji);rs.append(bt)}stack.append(rs)}
- if(!m.deletedAt){const tools=createText('div','message-tools');for(const em of ['❤️','👍','😂']){const x=createText('button','tool',em);x.onclick=()=>toggleReaction(m.id,em);tools.append(x)}const taskButton=createText('button','tool','В задачу');taskButton.onclick=()=>qsTaskForm(m.payload?.text||'');tools.append(taskButton);const reply=createText('button','tool','Ответить');reply.onclick=()=>setReply(m);tools.append(reply);const fwd=createText('button','tool','Переслать');fwd.onclick=()=>forwardMessage(m);tools.append(fwd);const pin=createText('button','tool',m.pinned?'Открепить':'Закрепить');pin.onclick=()=>pinMessage(m);tools.append(pin);if(mine){const edit=createText('button','tool','Изменить');edit.onclick=()=>editMessage(m);const del=createText('button','tool','Удалить');del.onclick=()=>deleteMessage(m);tools.append(edit,del)}stack.append(tools)}row.append(stack);feed.append(row)}if(scroll)feed.scrollTop=feed.scrollHeight}
+ if(!m.deletedAt){const tools=createText('div','message-tools');for(const em of ['❤️','👍','😂']){const x=createText('button','tool',em);x.onclick=()=>toggleReaction(m.id,em);tools.append(x)}const taskButton=createText('button','tool','В задачу');taskButton.onclick=()=>qsTaskForm(m.payload?.text||'');tools.append(taskButton);const reply=createText('button','tool','Ответить');reply.onclick=()=>setReply(m);tools.append(reply);const fwd=createText('button','tool','Переслать');fwd.onclick=()=>forwardMessage(m);tools.append(fwd);const pin=createText('button','tool',m.pinned?'Открепить':'Закрепить');pin.onclick=()=>pinMessage(m);tools.append(pin);if(mine){const edit=createText('button','tool','Изменить');edit.onclick=()=>editMessage(m);const del=createText('button','tool','Удалить');del.onclick=()=>deleteMessage(m);tools.append(edit,del)}const menu=createText('details','message-menu');
+ const label=createText('summary','message-menu-toggle','⋯');
+ label.setAttribute('aria-label','Действия с сообщением');
+ menu.append(label,tools);stack.append(menu)}row.append(stack);feed.append(row)}if(scroll)feed.scrollTop=feed.scrollHeight}
 function renderAttachment(parent,a){
  const row=createText('div','attachment');
  const type=a.type||'application/octet-stream';
@@ -276,7 +301,9 @@ async function handleFiles(files){if(!files?.length)return;try{state.pendingAtta
 async function startVoice(){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Запись голоса не поддерживается этим браузером.');if(state.recorder){state.recorder.stop();$('voiceBtn').textContent='🎙';return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const rec=new MediaRecorder(stream);state.recorder=rec;state.recordChunks=[];rec.ondataavailable=e=>{if(e.data.size)state.recordChunks.push(e.data)};rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());state.recorder=null;const blob=new Blob(state.recordChunks,{type:rec.mimeType||'audio/webm'});$('voiceBtn').textContent='🎙';try{const file=new File([blob],`voice-${Date.now()}.webm`,{type:blob.type});const a=await uploadFile(file);await sendPayload({text:'🎙 Голосовое сообщение',attachments:[a]})}catch(e){toast(e.message)}};rec.start();$('voiceBtn').textContent='■';toast('Запись идёт. Нажми ■, чтобы отправить.')}catch(e){toast('Нет доступа к микрофону: '+e.message)}}
 function showInvite(code=state.session?.inviteCode){const root=$('modalRoot');root.replaceChildren();const back=createText('div','modal-backdrop'),m=createText('section','modal');m.append(createText('h2','', 'Приглашение в чат'),createText('p','', 'Передай код участнику. Для личного чата можно пригласить одного человека, для группы — нескольких. Секретный код даёт доступ ко всей переписке и её расшифровке.'));const c=createText('div','invite-code',code||'');const a=createText('div','modal-actions');const copy=createText('button','btn primary','Скопировать код');copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Код скопирован')}catch{toast('Выдели код и скопируй вручную')}};const close=createText('button','btn','Готово');close.onclick=()=>root.replaceChildren();a.append(copy,close);m.append(c,a);back.append(m);root.append(back);back.onclick=e=>{if(e.target===back)root.replaceChildren()}}
 function profileModal(){const root=$('modalRoot');root.replaceChildren();const me=current();const back=createText('div','modal-backdrop'),m=createText('section','modal');m.append(createText('h2','','Твой профиль'));const name=createText('input');name.value=me?.name||state.session.name;name.maxLength=32;const status=createText('input');status.value=me?.status||'';status.placeholder='Статус — чем занимаешься?';status.maxLength=90;m.append(createText('div','field','Имя'),name,createText('div','field','Статус'),status);const a=createText('div','modal-actions');const save=createText('button','btn primary','Сохранить');save.onclick=async()=>{try{await api('/api/profile',{name:name.value,status:status.value});state.session.name=name.value;saveCurrent();$('myName').textContent=name.value;$('myStatus').textContent=status.value||'Изменить профиль';root.replaceChildren()}catch(e){toast(e.message)}};const close=createText('button','btn','Закрыть');close.onclick=()=>root.replaceChildren();a.append(save,close);m.append(a);back.append(m);root.append(back)}
-function chatMenu(){const root=$('modalRoot');root.replaceChildren();const back=createText('div','modal-backdrop'),m=createText('section','modal');m.append(createText('h2','','Управление чатом'));const a=createText('div','modal-actions');const contacts=createText('button','btn','Участники и контакты');contacts.onclick=()=>{root.replaceChildren();showContacts()};const isArchived=state.archivedIds.has(state.session.roomId);const archive=createText('button','btn',isArchived?'Вернуть из архива':'Архивировать чат');archive.onclick=()=>{if(isArchived)state.archivedIds.delete(state.session.roomId);else state.archivedIds.add(state.session.roomId);localStorage.setItem('orbit.archived',JSON.stringify([...state.archivedIds]));root.replaceChildren();renderChatList();toast(isArchived?'Чат возвращён':'Чат перемещён в архив')};const remove=createText('button','btn danger','Убрать с этого устройства');remove.onclick=async()=>{if(!confirm('Убрать чат из списка на этом устройстве?'))return;try{await api('/api/logout',{})}catch{}state.sessions=state.sessions.filter(s=>s.roomId!==state.session.roomId);saveSessions();root.replaceChildren();state.eventsActive=false;state.eventsAbort?.abort();state.session=null;state.key=null;$('app').classList.remove('chat-open');$('roomTitle').textContent='Выбери чат';$('feed').replaceChildren(createText('div','empty','Выбери чат слева.'))};const close=createText('button','btn','Закрыть');close.onclick=()=>root.replaceChildren();a.append(contacts,archive,remove,close);m.append(a);back.append(m);root.append(back)}
+function chatMenu(){const root=$('modalRoot');root.replaceChildren();const back=createText('div','modal-backdrop'),m=createText('section','modal');m.append(createText('h2','','Управление чатом'));const a=createText('div','modal-actions');const contacts=createText('button','btn','Участники и контакты');contacts.onclick=()=>{root.replaceChildren();showContacts()};const isArchived=state.archivedIds.has(state.session.roomId);const archive=createText('button','btn',isArchived?'Вернуть из архива':'Архивировать чат');archive.onclick=()=>{if(isArchived)state.archivedIds.delete(state.session.roomId);else state.archivedIds.add(state.session.roomId);localStorage.setItem('orbit.archived',JSON.stringify([...state.archivedIds]));root.replaceChildren();renderChatList();toast(isArchived?'Чат возвращён':'Чат перемещён в архив')};const remove=createText('button','btn danger','Убрать с этого устройства');remove.onclick=async()=>{if(!confirm('Убрать чат из списка на этом устройстве?'))return;try{await api('/api/logout',{})}catch{}state.sessions=state.sessions.filter(s=>s.roomId!==state.session.roomId);saveSessions();root.replaceChildren();state.eventsActive=false;state.eventsAbort?.abort();state.session=null;state.key=null;$('app').classList.remove('chat-open');$('roomTitle').textContent='Выбери чат';$('feed').replaceChildren(createText('div','empty','Выбери чат слева.'))};const close=createText('button','btn','Закрыть');close.onclick=()=>root.replaceChildren();const invite=createText('button','btn','Пригласить в чат');invite.onclick=()=>{root.replaceChildren();showInvite()};
+ const search=createText('button','btn','Поиск в чате');search.onclick=()=>{root.replaceChildren();$('searchBar').classList.remove('hidden');$('searchInput').focus()};
+ a.append(invite,search,contacts,archive,remove,close);m.append(a);back.append(m);root.append(back)}
 async function leaveRoom(){if(!confirm('Выйти из комнаты? Другие участники сохранят доступ.'))return;try{await api('/api/leave',{});}catch{}state.sessions=state.sessions.filter(s=>s.roomId!==state.session.roomId);saveSessions();state.eventsActive=false;state.eventsAbort?.abort();state.session=null;state.key=null;$('app').classList.remove('chat-open');$('roomTitle').textContent='Выбери чат';$('feed').replaceChildren()}
 function renderArchive(){state.archived=!state.archived;$('archiveBtn').textContent=state.archived?'Все чаты':'Архив';renderChatList()}
 async function callSignal(to,type,payload={}){return api('/api/calls/signal',{to,type,payload})}
@@ -557,14 +584,26 @@ async function clearPush(){
   await sub.unsubscribe();
  }catch{}
 }
+let pushSetupPromise=null;
 async function setupPush(ask=false){
+ if(ask)return setupPushNow(true);
+ if(pushSetupPromise)return pushSetupPromise;
+ const work=setupPushNow(false);
+ pushSetupPromise=work;
+ try{return await work;}finally{if(pushSetupPromise===work)pushSetupPromise=null;}
+}
+async function setupPushNow(ask=false){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
   if(ask)toast('Этот браузер не поддерживает push-уведомления.');
   return;
  }
  try{
-  if(ask&&await Notification.requestPermission()!=='granted'){
-   toast('Разреши уведомления в настройках браузера.');
+  if(ask&&Notification.permission==='denied'){
+   showPushHelp('Уведомления заблокированы. В Chrome нажми значок слева от адреса сайта → «Разрешения» → «Уведомления» → «Разрешить». На Android проверь также настройки уведомлений Chrome в телефоне.');
+   return;
+  }
+  if(ask&&Notification.permission==='default'&&await Notification.requestPermission()!=='granted'){
+   showPushHelp('Разрешение не получено. Открой сайт в обычном Chrome, нажми «Включить уведомления» и выбери «Разрешить». Если запрос не появляется, проверь разрешения сайта в Chrome.');
    return;
   }
   if(Notification.permission!=='granted')return;
@@ -579,8 +618,39 @@ async function setupPush(ask=false){
   }
   await registerPushChats(subscription.toJSON());
   $('pushButton').textContent='🔔 Уведомления включены';
-  if(ask)toast('Уведомления включены');
- }catch(e){if(ask)toast(e.message||'Не удалось включить уведомления.');}
+  if(ask)showPushHelp('Устройство подключено. Отправь пробное уведомление и проверь шторку уведомлений.',true);
+ }catch(e){
+  $('pushButton').textContent='🔔 Настроить уведомления';
+  if(ask)showPushHelp('Не удалось подключить уведомления: '+(e.message||'ошибка браузера')+'. Открой сайт в обычном Chrome и попробуй снова. Проверь интернет и уведомления Chrome в настройках телефона.');
+ }
+}
+function showPushHelp(message,canTest=false){
+ const root=$('modalRoot');root.replaceChildren();
+ const back=createText('div','modal-backdrop'),modal=createText('section','modal');
+ modal.append(createText('h2','','Уведомления'),createText('p','',message));
+ if(canTest){
+  const test=createText('button','btn primary','Отправить пробное уведомление');
+  test.onclick=async()=>{
+   test.disabled=true;
+   try{
+    const registration=await navigator.serviceWorker.ready;
+    const sub=await registration.pushManager.getSubscription();
+    if(!sub)throw new Error('Подписка не найдена. Включи уведомления снова.');
+    const chat=state.sessions.find(s=>s.token);
+    const response=await fetch('/api/push/test',{method:'POST',headers:{'Content-Type':'application/json',
+     ...(chat?{Authorization:'Bearer '+chat.token}:{}),...(qsToken?{'X-Quispace-Token':qsToken}:{})},
+     body:JSON.stringify({endpoint:sub.endpoint})});
+    const data=await response.json();
+    if(response.status===410)await sub.unsubscribe();
+    if(!response.ok)throw new Error(data.error||'Не удалось отправить.');
+    modal.append(createText('p','','Пробное уведомление отправлено. Проверь шторку уведомлений.'));
+   }catch(e){modal.append(createText('p','',e.message));}
+   finally{test.disabled=false;}
+  };
+  modal.append(test);
+ }
+ const close=createText('button','btn','Закрыть');
+ close.onclick=()=>root.replaceChildren();modal.append(close);back.append(modal);root.append(back);
 }
 function init(){renderChatList();$('pushButton').onclick=()=>setupPush(true);setupPush();$('qsPlannerNav').onclick=()=>qsOpen('planner');$('qsFamilyNav').onclick=()=>qsOpen('family');$('createDirect').onclick=$('newDirect').onclick=()=>createRoom('direct');$('createGroup').onclick=$('newGroup').onclick=()=>createRoom('group');$('joinBtn').onclick=joinRoom;$('inviteBtn').onclick=()=>showInvite();$('copyCodeSide').onclick=()=>showInvite();$('profileBtn').onclick=profileModal;$('chatMenu').onclick=chatMenu;$('leaveRoom')?.addEventListener('click',leaveRoom);$('archiveBtn').onclick=renderArchive;$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('orbit.theme',document.body.classList.contains('light')?'light':'dark')};$('backBtn').onclick=()=>$('app').classList.remove('chat-open');$('feed').addEventListener('scroll',()=>{if($('feed').scrollTop<70)loadOlderMessages()});$('sendBtn').onclick=sendMessage;$('messageInput').oninput=()=>{autosize();postQuiet('/api/typing',{isTyping:true})};$('messageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}};$('cancelReply').onclick=()=>{state.replyTo=null;$('replyBar').classList.add('hidden')};$('emojiBtn').onclick=()=>{const v=prompt('Вставь эмодзи:', '🙂');if(v){$('messageInput').value+=v;$('messageInput').focus()}};$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{await handleFiles([...e.target.files]);$('fileInput').value='';if(state.pendingAttachments?.length)sendMessage()};$('voiceBtn').onclick=startVoice;$('searchBtn').onclick=()=>{$('searchBar').classList.toggle('hidden');$('searchInput').focus()};$('searchInput').oninput=()=>renderAll(false);$('callAudio').onclick=()=>startCall('audio');$('callVideo').onclick=()=>startCall('video');$('acceptCall').onclick=acceptCall;$('declineCall').onclick=()=>{if(state.callPeer)callSignal(state.callPeer.id,'reject',{}).catch(()=>{});endCallLocal()};$('endCall').onclick=endCall;$('toggleMic').onclick=()=>toggleTrack('audio');$('toggleCamera').onclick=()=>toggleTrack('video');document.body.classList.toggle('light',localStorage.getItem('orbit.theme')!=='dark');
  try{const saved=state.sessions[0];if(saved?.token&&saved.inviteCode)openSession(saved).then(()=>{const target=new URLSearchParams(location.search).get('open');

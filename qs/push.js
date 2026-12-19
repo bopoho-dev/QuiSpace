@@ -44,12 +44,35 @@ module.exports = function ({db, readJson, json, getSession, profileSession}) {
  }
  async function handle(req,res,route,method){
   if(route==='/api/push/key'&&method==='GET'){json(res,200,{publicKey:enabled?publicKey:null});return true;}
-  if(!['/api/push/register','/api/push/unregister'].includes(route)||method!=='POST')return false;
+  if(!['/api/push/register','/api/push/unregister','/api/push/test'].includes(route)||method!=='POST')return false;
   const profile=profileSession(req);
   const chat=getSession(req);
   if(!profile&&!chat){json(res,401,{error:'Сначала войди в QuiSpace.'});return true;}
   if(!enabled){json(res,503,{error:'Уведомления временно недоступны.'});return true;}
   const b=await readJson(req);
+  if(route==='/api/push/test'){
+   const endpoint=String(b.endpoint||'');
+   const device=db.prepare(`SELECT d.endpoint,d.subscription FROM push_devices d
+    WHERE d.endpoint=? AND (d.user_id=? OR EXISTS(
+     SELECT 1 FROM push_chats c WHERE c.endpoint=d.endpoint AND c.member_id=?
+    ))`).get(endpoint,profile?.id||'',chat?.member_id||'');
+   if(!device){json(res,404,{error:'Устройство не подключено. Включи уведомления снова.'});return true;}
+   try{
+    await webpush.sendNotification(JSON.parse(device.subscription),JSON.stringify({
+     title:'Проверка QuiSpace',body:'Уведомления подключены.',url:'/'
+    }),{TTL:3600,timeout:10000});
+    json(res,200,{ok:true});
+   }catch(error){
+    if(error.statusCode===404||error.statusCode===410){
+     db.prepare('DELETE FROM push_devices WHERE endpoint=?').run(endpoint);
+     json(res,410,{error:'Подписка устарела. Включи уведомления снова.'});
+    }else{
+     console.error('Push test failed',error.statusCode||error.message);
+     json(res,502,{error:'Служба уведомлений не приняла запрос. Проверь интернет и попробуй снова.'});
+    }
+   }
+   return true;
+  }
   if(route==='/api/push/unregister'){
    if(typeof b.endpoint==='string')db.prepare('DELETE FROM push_devices WHERE endpoint=? AND (user_id=? OR EXISTS(SELECT 1 FROM push_chats WHERE endpoint=push_devices.endpoint AND member_id=?))').run(b.endpoint,profile?.id||'',chat?.member_id||'');
    json(res,200,{ok:true});return true;
