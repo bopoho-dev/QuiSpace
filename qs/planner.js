@@ -15,6 +15,7 @@ module.exports = function({db,crypto,now,sha256,clean,readJson,json,rateAuth}) {
  const token=()=>crypto.randomBytes(32).toString('base64url');
  function session(req){const raw=String(req.headers['x-quispace-token']||'');if(raw.length<32||raw.length>100)return null;return db.prepare('SELECT u.id,u.name,u.role FROM qs_sessions s JOIN qs_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').get(sha256(raw),now());}
  function issue(user){const t=token();db.prepare('INSERT INTO qs_sessions VALUES(?,?,?)').run(sha256(t),user.id,now()+90*86400000);return t;}
+ const api={handle,session,onCompleted:null};
  async function handle(req,res,route,method){
  if(!route.startsWith('/api/qs/'))return false;
  if(method==='POST'&&(route==='/api/qs/register'||route==='/api/qs/login')){
@@ -58,9 +59,13 @@ module.exports = function({db,crypto,now,sha256,clean,readJson,json,rateAuth}) {
   db.prepare('UPDATE qs_tasks SET title=?,subject=?,due=?,kind=?,remind=? WHERE id=?').run(title,subject,due||null,b.kind==='event'?'event':'task',b.remind?1:0,row.id);
   json(res,200,{ok:true});return true;
  }
- if(method==='POST'&&route==='/api/qs/tasks/action'){const b=await readJson(req);const row=db.prepare('SELECT * FROM qs_tasks WHERE id=? AND owner_id=?').get(String(b.id||''),me.id);if(!row){json(res,404,{error:'Задача не найдена или её может изменить только владелец.'});return true;}if(b.action==='toggle')db.prepare('UPDATE qs_tasks SET completed=? WHERE id=?').run(typeof b.completed==='boolean'?Number(b.completed):row.completed?0:1,row.id);else if(b.action==='delete')db.prepare('DELETE FROM qs_tasks WHERE id=?').run(row.id);else{json(res,400,{error:'Неизвестное действие.'});return true;}json(res,200,{ok:true});return true;}
+ if(method==='POST'&&route==='/api/qs/tasks/action'){const b=await readJson(req);const row=db.prepare('SELECT * FROM qs_tasks WHERE id=? AND owner_id=?').get(String(b.id||''),me.id);if(!row){json(res,404,{error:'Задача не найдена или её может изменить только владелец.'});return true;}if(b.action==='toggle'){
+ const completed=typeof b.completed==='boolean'?Number(b.completed):row.completed?0:1;
+ db.prepare('UPDATE qs_tasks SET completed=? WHERE id=?').run(completed,row.id);
+ if(completed&&!row.completed)api.onCompleted?.(me.id);
+ }else if(b.action==='delete')db.prepare('DELETE FROM qs_tasks WHERE id=?').run(row.id);else{json(res,400,{error:'Неизвестное действие.'});return true;}json(res,200,{ok:true});return true;}
  if(method==='POST'&&route==='/api/qs/logout'){const raw=String(req.headers['x-quispace-token']||'');db.prepare('DELETE FROM qs_sessions WHERE token_hash=?').run(sha256(raw));json(res,200,{ok:true});return true;}
  json(res,404,{error:'Маршрут не найден.'});return true;
  }
- return {handle,session};
+ return api;
 };

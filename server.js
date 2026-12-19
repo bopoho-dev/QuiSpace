@@ -53,6 +53,8 @@ ensureColumn('members','left_at','INTEGER');
 ensureColumn('messages','pinned','INTEGER NOT NULL DEFAULT 0');
 
 const planner = require('./qs/planner')({db,crypto,now,sha256,clean,readJson,json,rateAuth});
+const push = require('./qs/push')({db,readJson,json,getSession,profileSession:planner.session});
+planner.onCompleted = push.completed;
 const indexHtml = fs.readFileSync(path.join(__dirname,'public','index.html'));
 const streams = new Map();
 const onlineCounts = new Map();
@@ -199,6 +201,14 @@ const pendingInbox = db.prepare(`
 async function handle(req,res){
  headers(res);const url=new URL(req.url,`http://${req.headers.host||'localhost'}`);const route=url.pathname;const method=req.method||'GET';
  if(await planner.handle(req,res,route,method))return;
+ if(await push.handle(req,res,route,method))return;
+ if(method==='GET'&&['/sw.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'].includes(route)){
+  const filename=route.slice(1);
+  const data=fs.readFileSync(path.join(__dirname,'public',filename));
+  const type=filename.endsWith('.js')?'text/javascript':filename.endsWith('.webmanifest')?'application/manifest+json':'image/png';
+  res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache','Content-Length':data.length});
+  return res.end(data);
+ }
  if(method==='GET'&&(route==='/'||route==='/index.html')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':indexHtml.length,'Cache-Control':'no-cache'});return res.end(indexHtml);}
  if(method==='GET'&&route==='/healthz')return json(res,200,{ok:true,service:'orbit-messenger',node:process.versions.node,persistent:PERSISTENT,dataDir:DATA_DIR});
  if(method==='POST'&&(route==='/api/rooms/create'||route==='/api/rooms/join')){
@@ -244,7 +254,7 @@ async function handle(req,res){
  if(method==='POST'&&route==='/api/messages/send'){
   const b=await readJson(req);if(!validEncrypted(b))return json(res,400,{error:'Повреждённое зашифрованное сообщение.'});if(!messageRate(session.member_id))return json(res,429,{error:'Слишком быстро. Подожди немного.'});
   const id=uuidv4(),t=now();db.prepare('INSERT INTO messages(id,room_id,sender_id,iv,ciphertext,created_at) VALUES(?,?,?,?,?,?)').run(id,session.room_id,session.member_id,b.iv,b.ciphertext,t);
-  const msg={id,senderId:session.member_id,senderName:session.name,iv:b.iv,ciphertext:b.ciphertext,createdAt:t,editedAt:null,deletedAt:null,pinned:0,reactions:[]};emitRoom(session.room_id,'message:new',msg);return json(res,201,{ok:true,id,createdAt:t});
+  const msg={id,senderId:session.member_id,senderName:session.name,iv:b.iv,ciphertext:b.ciphertext,createdAt:t,editedAt:null,deletedAt:null,pinned:0,reactions:[]};emitRoom(session.room_id,'message:new',msg);push.message(session.room_id,session.member_id);return json(res,201,{ok:true,id,createdAt:t});
  }
  if(method==='POST'&&route==='/api/messages/edit'){
   const b=await readJson(req);if(!uuid(b.id)||!validEncrypted(b))return json(res,400,{error:'Некорректные данные.'});const t=now();const r=db.prepare('UPDATE messages SET iv=?,ciphertext=?,edited_at=? WHERE id=? AND room_id=? AND sender_id=? AND deleted_at IS NULL').run(b.iv,b.ciphertext,t,b.id,session.room_id,session.member_id);if(!r.changes)return json(res,404,{error:'Сообщение не найдено или удалено.'});emitRoom(session.room_id,'message:updated',{id:b.id,iv:b.iv,ciphertext:b.ciphertext,editedAt:t});return json(res,200,{ok:true});
@@ -324,6 +334,7 @@ async function handle(req,res){
      }
      db.exec('COMMIT');
     }catch(error){db.exec('ROLLBACK');throw error;}
+    if(added)push.tasksAdded(me.id,added);
     return json(res,200,{added});
    }finally{inboxJobs.delete(job);}
   }

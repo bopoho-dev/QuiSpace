@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#7063da">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fc"><title>QuiSpace — мессенджер</title>
+<title>QuiSpace — мессенджер</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#111a29;--panel2:#172235;--panel3:#1d2a40;--line:#27374e;--text:#eef4ff;--muted:#92a3bb;--accent:#8b7cff;--accent2:#6b5df0;--green:#42d6a0;--red:#ff7185;--bubble:#1a2940;--mine:#5145b5;--shadow:0 18px 60px #0007}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 600px at 10% 0%,#282354 0%,transparent 55%),radial-gradient(700px 500px at 100% 100%,#123a49 0%,transparent 50%),var(--bg);color:var(--text)}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}.hidden{display:none!important}.app{height:100dvh;max-width:1500px;margin:auto;padding:18px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}.panel{background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);min-width:0}.sidebar{display:flex;flex-direction:column;overflow:hidden}.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:850;letter-spacing:.16em;padding:22px 20px 18px}.brand-mark{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#a598ff,#6759e8);box-shadow:0 7px 24px #7465ed66}.brand-mark svg{width:21px;height:21px}.sidebar-head{padding:0 15px 14px}.small-label{font-size:10px;letter-spacing:.15em;font-weight:800;color:var(--muted);padding:7px 9px}.chat-list{overflow:auto;padding:0 10px 12px;flex:1}.chat-item{border:1px solid transparent;width:100%;padding:11px 10px;background:transparent;border-radius:14px;display:flex;align-items:center;gap:11px;text-align:left;margin:3px 0}.chat-item:hover{background:#ffffff09}.chat-item.active{background:#7769ed22;border-color:#8275ff44}.avatar{width:42px;height:42px;flex:none;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#6e66cf,#3298a3);font-weight:800;color:#fff}.chat-item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-item small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-item .chat-copy{min-width:0;flex:1}.chat-item .badge-mini{font-size:10px;color:var(--green)}.sidebar-bottom{padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}.profile-button{background:#ffffff08;border:1px solid var(--line);padding:10px;border-radius:14px;display:flex;align-items:center;gap:10px;text-align:left}.profile-copy{min-width:0;flex:1}.profile-copy b,.profile-copy small{display:block}.profile-copy small{color:var(--muted)}.toolbar-row{display:flex;gap:8px}.btn,.icon-btn{border:1px solid var(--line);background:#ffffff08;border-radius:12px;padding:10px 13px}.btn:hover,.icon-btn:hover{background:#ffffff12}.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:750}.btn.small{padding:7px 10px;font-size:12px}.btn.danger{color:var(--red)}.chat-panel{display:flex;flex-direction:column;overflow:hidden;position:relative}.chat-header{height:76px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px}.room-icon{width:42px;height:42px;border-radius:14px;background:#8b7cff24;color:#bcb5ff;display:grid;place-items:center;font-size:19px}.header-copy{flex:1;min-width:0}.header-copy b{font-size:16px;display:block}.header-copy small{color:var(--muted)}.header-actions{display:flex;gap:7px}.chat-content{display:flex;min-height:0;flex:1}.feed-wrap{display:flex;flex-direction:column;min-width:0;flex:1}.pinned-bar{padding:8px 18px;background:#a99dff12;border-bottom:1px solid var(--line);font-size:12px;display:none;cursor:pointer}.feed{padding:18px 22px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}.date-sep{align-self:center;color:var(--muted);font-size:11px;background:#ffffff0b;border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin:9px}.message-row{display:flex;align-items:flex-end;gap:8px;max-width:min(780px,88%)}.message-row.mine{align-self:flex-end;flex-direction:row-reverse}.message-avatar{width:29px;height:29px;border-radius:10px;background:#365064;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}.stack{min-width:0}.sender{font-size:11px;color:#b5aaff;margin:0 0 4px 5px}.bubble{background:var(--bubble);border:1px solid #ffffff0a;border-radius:17px 17px 17px 5px;padding:10px 12px;min-width:80px;overflow-wrap:anywhere;white-space:pre-wrap}.mine .bubble{background:linear-gradient(145deg,#554bc0,#48409c);border-radius:17px 17px 5px 17px}.bubble.deleted{opacity:.6;font-style:italic}.bubble-text{white-space:pre-wrap}.reply-quote{border-left:3px solid #b8acff;background:#ffffff0b;padding:5px 8px;margin-bottom:7px;border-radius:3px 8px 8px 3px;font-size:11px;color:#d8d3ff}.meta{font-size:10px;color:#c2c9d8aa;text-align:right;margin-top:5px}.message-tools{display:flex;gap:4px;opacity:0;transition:opacity .12s;margin:3px 4px}.message-row:hover .message-tools{opacity:1}.tool{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:3px 7px;font-size:11px;color:var(--muted)}.tool:hover{color:var(--text);border-color:#8073ff}.reactions{display:flex;gap:4px;flex-wrap:wrap;margin:5px 2px}.reaction{border:1px solid #ffffff22;border-radius:14px;padding:3px 8px;background:#ffffff0a;font-size:12px}.reaction.mine{border-color:#9e93ff;background:#897cff2c}.attachment{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#ffffff0c;border-radius:10px;margin-top:7px;cursor:pointer}.attachment-icon{font-size:20px}.attachment small{display:block;color:#c9cee1aa}.attachment-preview{max-width:min(330px,70vw);max-height:240px;border-radius:11px;display:block;margin-top:7px;object-fit:contain;background:#0004}.sidebar-right{width:230px;flex:none;border-left:1px solid var(--line);padding:17px 13px;overflow:auto}.right-title{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.13em;margin:5px 6px 11px}.person{display:flex;align-items:center;gap:9px;padding:8px;border-radius:12px}.person:hover{background:#ffffff08}.person .avatar{width:34px;height:34px;border-radius:12px;font-size:12px}.person-copy{min-width:0}.person-copy b{display:block;font-size:12px}.person-copy small{color:var(--muted);font-size:10px;display:block;overflow-wrap:anywhere}.online-dot{width:7px;height:7px;border-radius:50%;background:#47566e;margin-left:auto;flex:none}.online-dot.on{background:var(--green);box-shadow:0 0 10px #42d6a088}.composer-zone{padding:11px 17px 14px;border-top:1px solid var(--line);background:#0d1420aa}.reply-bar{padding:8px 10px;border-left:3px solid var(--accent);background:#ffffff0a;border-radius:7px;margin-bottom:8px;display:flex;align-items:center;gap:10px;font-size:12px}.reply-bar span{flex:1;color:var(--muted)}.composer{display:flex;align-items:flex-end;gap:8px}.composer textarea{flex:1;min-height:45px;max-height:140px;resize:none;border:1px solid var(--line);background:#ffffff08;border-radius:16px;padding:11px 14px;outline:none}.composer textarea:focus,input:focus{border-color:#9288ff}.send{width:45px;height:45px;border:0;border-radius:15px;background:linear-gradient(145deg,#a195ff,#6557e9);color:white;font-size:18px}.hint{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin:6px 5px 0}.typing{font-size:11px;color:#b9afff;padding:0 23px 5px;min-height:16px}.empty{margin:auto;text-align:center;max-width:360px;color:var(--muted);padding:30px}.empty .star{font-size:38px;color:#a69aff}.empty h3{color:var(--text);margin:10px 0 5px}.login-screen{min-height:100dvh;display:grid;place-items:center;padding:18px}.login-card{width:min(460px,100%);padding:27px;background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}.login-card h1{margin:18px 0 6px;font-size:26px}.login-card p{color:var(--muted);font-size:13px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;color:var(--muted)}input,select{background:#ffffff08;border:1px solid var(--line);border-radius:11px;padding:11px 12px;outline:none;width:100%}.login-actions{display:grid;gap:9px;margin-top:16px}.auth-error{color:var(--red);font-size:12px;min-height:18px}.modal-backdrop{position:fixed;inset:0;background:#050912c9;z-index:30;display:grid;place-items:center;padding:17px;backdrop-filter:blur(9px)}.modal{width:min(480px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:21px;padding:21px;box-shadow:var(--shadow)}.modal h2{margin:0 0 8px}.modal p{font-size:13px;color:var(--muted)}.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:17px}.invite-code{background:#080e18;border:1px dashed #9387ff;padding:13px;border-radius:12px;word-break:break-all;font-family:ui-monospace,monospace;font-size:13px}.toast{position:fixed;z-index:50;bottom:22px;left:50%;transform:translateX(-50%);background:#f5f2ff;color:#1b1730;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;max-width:90vw}.call-overlay{position:fixed;inset:0;z-index:40;background:#050913ee;display:grid;place-items:center;padding:16px}.call-card{width:min(900px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;text-align:center}.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.video-grid video{width:100%;background:#03060b;border-radius:15px;max-height:48vh;aspect-ratio:16/9;object-fit:cover}.call-actions{display:flex;justify-content:center;gap:10px}.round{width:48px;height:48px;border:0;border-radius:50%;font-size:18px;background:#344056}.round.red{background:#d94760}.file-hidden{display:none}.mobile-top{display:none}
@@ -90,6 +92,23 @@ body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;
 .qs-privacy summary{cursor:pointer}
 @media(max-width:600px){.ai-view{padding:14px}.qs-task,.qs-child{gap:8px;padding:11px}}
 .qs-task-actions{display:flex;flex-wrap:wrap;gap:6px}@media(max-width:600px){.qs-task{flex-wrap:wrap}.qs-task-actions{width:100%;padding-left:34px}.qs-task-actions button{min-height:40px}.qs-toolbar button{min-height:44px}}
+@media(max-width:650px){
+ body.light #aiContent{padding:12px}
+ .app{height:100dvh}
+ .sidebar{padding-bottom:env(safe-area-inset-bottom)}
+ .sidebar-bottom{gap:8px}
+ .sidebar-bottom #pushButton{min-height:44px;width:100%}
+ .ai-nav{padding:10px 12px}
+ .ai-nav-btn{min-height:48px}
+ .chat-header{flex-shrink:0}
+ .composer-zone{padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ .qs-page{gap:12px}
+ .qs-hero{border-radius:18px}
+ .qs-task{padding:14px}
+ .qs-check{width:28px;height:28px}
+ .chat-item{min-height:58px}
+ .btn,.icon-btn{touch-action:manipulation}
+}
 </style>
 </head>
 <body class="light">
@@ -107,7 +126,7 @@ body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;
   <div class="sidebar-head"><div class="small-label">МОИ ЧАТЫ</div><div class="toolbar-row"><button id="newDirect" class="btn small" style="flex:1">＋ Личный</button><button id="newGroup" class="btn small" style="flex:1">＋ Группа</button></div></div>
   <div id="chatList" class="chat-list"></div>
   <div class="ai-nav"><button id="qsPlannerNav" class="ai-nav-btn" type="button">✓ Мой планер</button><button id="qsFamilyNav" class="ai-nav-btn" type="button">♧ Семья</button></div>
-  <div class="sidebar-bottom"><button id="profileBtn" class="profile-button"><span id="myAvatar" class="avatar">?</span><span class="profile-copy"><b id="myName">Профиль</b><small id="myStatus">Изменить профиль</small></span><span>⚙</span></button><div class="toolbar-row"><button id="themeBtn" class="btn small" style="flex:1">◐ Тема</button><button id="archiveBtn" class="btn small" style="flex:1">Архив</button></div></div>
+  <div class="sidebar-bottom"><button id="pushButton" class="btn small" type="button">🔔 Включить уведомления</button><button id="profileBtn" class="profile-button"><span id="myAvatar" class="avatar">?</span><span class="profile-copy"><b id="myName">Профиль</b><small id="myStatus">Изменить профиль</small></span><span>⚙</span></button><div class="toolbar-row"><button id="themeBtn" class="btn small" style="flex:1">◐ Тема</button><button id="archiveBtn" class="btn small" style="flex:1">Архив</button></div></div>
  </aside>
  <section class="chat-panel panel">
   <header class="chat-header"><button id="backBtn" class="icon-btn mobile-top">←</button><div class="room-icon">✧</div><div class="header-copy"><b id="roomTitle">Выбери чат</b><small id="roomStatus">QuiSpace Messenger</small></div><div class="header-actions"><button id="searchBtn" class="icon-btn" title="Поиск">⌕</button><button id="inviteBtn" class="icon-btn" title="Пригласить">＋</button><button hidden id="callAudio" class="icon-btn optional" title="Аудиозвонок">☎</button><button hidden id="callVideo" class="icon-btn optional" title="Видеозвонок">▣</button><button id="chatMenu" class="icon-btn" title="Действия">⋯</button></div></header>
@@ -126,7 +145,7 @@ body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;
 const $=id=>document.getElementById(id);const state={session:null,key:null,eventsAbort:null,eventsActive:false,messages:[],members:[],typing:new Map(),replyTo:null,archived:false,archivedIds:new Set(JSON.parse(localStorage.getItem('orbit.archived')||'[]')),sessions:JSON.parse(localStorage.getItem('orbit.rooms')||'[]'),toastTimer:null,recorder:null,recordChunks:[],rtc:null,localStream:null,remoteStream:null,callPeer:null,callKind:'audio',pendingOffer:null,iceQueue:[],pinned:[],hasOlder:false,loadingOlder:false,sending:false,view:'chat'};
 const deviceId=localStorage.getItem('orbit.deviceId')||crypto.randomUUID();localStorage.setItem('orbit.deviceId',deviceId);const enc=new TextEncoder();const EMOJIS=['😀','😂','🥰','❤️','👍','🙏','🔥','🎉','😮','😢','🌷','✨','🤗','☀️'];const REACTIONS=['❤️','👍','😂','🔥','😮','😢','🎉','🙏','🥰','👏'];
 function toast(s){const t=$('toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>t.classList.add('hidden'),3000)}
-function saveSessions(){localStorage.setItem('orbit.rooms',JSON.stringify(state.sessions));renderChatList()}
+function saveSessions(){localStorage.setItem('orbit.rooms',JSON.stringify(state.sessions));renderChatList();setupPush()}
 function saveCurrent(){if(!state.session)return;const i=state.sessions.findIndex(x=>x.roomId===state.session.roomId);if(i>=0)state.sessions[i]=state.session;else state.sessions.unshift(state.session);saveSessions()}
 function current(){return state.members.find(m=>m.id===state.session?.memberId)}
 async function api(url,body=null,token=state.session?.token,raw=false){const r=await fetch(url,{method:body===null?'GET':'POST',headers:{...(raw?{'Content-Type':'application/octet-stream'}:body!==null?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body===null?undefined:raw?body:JSON.stringify(body)});if(!r.ok){let d={};try{d=await r.json()}catch{}throw Object.assign(new Error(d.error||`Ошибка ${r.status}`),{status:r.status})}if(r.headers.get('content-type')?.includes('application/json'))return r.json();return r.arrayBuffer()}
@@ -210,7 +229,7 @@ async function loadOlderMessages(){
 function renderTyping(){ $('typing').textContent=[...state.typing.values()].length?[...state.typing.values()].join(', ')+' печатает…':'' }
 async function refreshHistory(){try{const h=await api('/api/history?limit=500');const known=new Set(state.messages.map(m=>m.id));for(const m of h.messages)if(!known.has(m.id)){m.payload=await decrypt(m);state.messages.push(m)}state.messages.sort((a,b)=>a.createdAt-b.createdAt);state.pinned=h.pinned||[];renderAll(false);renderPinned()}catch{}}
 async function connectEvents(){state.eventsActive=true;state.eventsAbort?.abort();state.eventsAbort=new AbortController();const signal=state.eventsAbort.signal;while(state.eventsActive&&!signal.aborted){try{const r=await fetch('/api/events',{headers:{Authorization:'Bearer '+state.session.token},signal});if(r.status===401){state.eventsActive=false;const cur=state.session;const fresh=await recoverSession(cur);if(fresh)openSession(fresh,true);else dropDeadSession(cur);return}if(!r.ok)throw new Error('Нет соединения');$('connStatus').textContent='● Онлайн';$('roomStatus').textContent='На связи';const reader=r.body.getReader(),dec=new TextDecoder();let buf='';while(state.eventsActive&&!signal.aborted){const p=await reader.read();if(p.done)break;buf+=dec.decode(p.value,{stream:true});let k;while((k=buf.indexOf('\n\n'))>=0){const block=buf.slice(0,k);buf=buf.slice(k+2);let ev='message',data='';for(const l of block.split(/\r?\n/)){if(l.startsWith('event:'))ev=l.slice(6).trim();else if(l.startsWith('data:'))data+=l.slice(5).trim()}if(data)await handleEvent(ev,JSON.parse(data))}}if(!signal.aborted)throw new Error('Поток закрыт')}catch(e){if(signal.aborted||!state.eventsActive)break;$('connStatus').textContent='Переподключение…';$('roomStatus').textContent='Соединение восстанавливается';await new Promise(r=>setTimeout(r,1300))}}}
-async function handleEvent(ev,d){if(ev==='ready'){await refreshHistory();postQuiet('/api/read',{});$('connStatus').textContent='● Онлайн'}else if(ev==='message:new'){if(state.messages.some(m=>m.id===d.id))return;d.payload=await decrypt(d);state.messages.push(d);renderAll();if(d.senderId!==state.session.memberId&&state.session.kind==='direct')syncPlannerInbox();if(d.senderId!==state.session.memberId&&document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(d.senderName,{body:d.payload.text||'Отправил(а) файл'});else if(d.senderId!==state.session.memberId)postQuiet('/api/read',{})}else if(ev==='message:updated'){const m=state.messages.find(x=>x.id===d.id);if(m){Object.assign(m,d);m.payload=await decrypt(m);renderAll(false)}}else if(ev==='message:deleted'){const m=state.messages.find(x=>x.id===d.id);if(m){m.deletedAt=d.deletedAt;m.payload={text:'Сообщение удалено'};m.reactions=[];renderAll(false)}}else if(ev==='message:reactions'){const m=state.messages.find(x=>x.id===d.messageId);if(m){m.reactions=d.reactions;renderAll(false)}}else if(ev==='message:pinned'){state.pinned=d.pinned.map(x=>typeof x==='string'?{id:x}:x);for(const m of state.messages)m.pinned=state.pinned.some(p=>p.id===m.id);renderAll(false);renderPinned()}else if(ev==='members:update'){state.members=d;renderPeople()}else if(ev==='member:typing'){if(d.isTyping)state.typing.set(d.memberId,d.name);else state.typing.delete(d.memberId);renderTyping()}else if(ev==='call:signal')handleCallSignal(d)}
+async function handleEvent(ev,d){if(ev==='ready'){await refreshHistory();postQuiet('/api/read',{});$('connStatus').textContent='● Онлайн'}else if(ev==='message:new'){if(state.messages.some(m=>m.id===d.id))return;d.payload=await decrypt(d);state.messages.push(d);renderAll();if(d.senderId!==state.session.memberId&&state.session.kind==='direct')syncPlannerInbox();if(d.senderId!==state.session.memberId&&!document.hidden)postQuiet('/api/read',{})}else if(ev==='message:updated'){const m=state.messages.find(x=>x.id===d.id);if(m){Object.assign(m,d);m.payload=await decrypt(m);renderAll(false)}}else if(ev==='message:deleted'){const m=state.messages.find(x=>x.id===d.id);if(m){m.deletedAt=d.deletedAt;m.payload={text:'Сообщение удалено'};m.reactions=[];renderAll(false)}}else if(ev==='message:reactions'){const m=state.messages.find(x=>x.id===d.messageId);if(m){m.reactions=d.reactions;renderAll(false)}}else if(ev==='message:pinned'){state.pinned=d.pinned.map(x=>typeof x==='string'?{id:x}:x);for(const m of state.messages)m.pinned=state.pinned.some(p=>p.id===m.id);renderAll(false);renderPinned()}else if(ev==='members:update'){state.members=d;renderPeople()}else if(ev==='member:typing'){if(d.isTyping)state.typing.set(d.memberId,d.name);else state.typing.delete(d.memberId);renderTyping()}else if(ev==='call:signal')handleCallSignal(d)}
 function postQuiet(path,body){api(path,body).catch(()=>{})}
 async function sendPayload(payload,session=state.session,key=state.key){const encrypted=await encrypt(payload,key);return api('/api/messages/send',encrypted,session.token)}
 async function sendMessage(){
@@ -325,6 +344,7 @@ async function syncPlannerInbox(){
   const status=$('qsInboxStatus');
   if(status)status.textContent=failed?'Часть сообщений ещё обрабатывается. QuiSpace попробует снова.':'Поручения из личных чатов появляются здесь автоматически.';
   if(added&&status&&qsToken===profileToken)qsOpen('planner',null,false);
+  if(added)toast('Добавлено задач: '+added);
  }
 }
 setInterval(syncPlannerInbox,12000);
@@ -351,7 +371,7 @@ async function qsOpen(view,child=null,sync=true){
  try{
   const d=await qsApi('me');
   if(!root.isConnected)return;
-  qsMe=d.user;qsChildren=d.children;qsParents=d.parents||[];
+  qsMe=d.user;qsChildren=d.children;qsParents=d.parents||[];setupPush();
   if(child){
    const {items}=await qsApi('children/'+child.id+'/tasks');
    root.append(qsButton('← Семья',()=>qsOpen('family')));
@@ -414,6 +434,7 @@ function qsFamily(root){
   root.append(link);
  }
  root.append(qsButton('Выйти из профиля',async()=>{
+  await clearPush();
   try{await qsApi('logout',{});}catch{}
   qsToken='';localStorage.removeItem('quispace.account.token');qsOpen('family');
  }));
@@ -511,8 +532,59 @@ function qsTaskForm(task=null){
 function qsRemind(items){if(!('Notification'in window)||Notification.permission!=='granted')return;for(const x of items){if(!x.remind||x.completed||x.owner_id!==qsMe.id||!x.due)continue;const dt=new Date(x.due).getTime()-Date.now();const key='quispace.reminded.'+x.id;if(dt>0&&dt<=3600000&&!localStorage.getItem(key)){new Notification('QuiSpace: скоро '+x.title,{body:x.due.replace('T',' ')});localStorage.setItem(key,'1')}}}
 setInterval(async()=>{if(qsToken&&qsMe)try{qsRemind((await qsApi('tasks')).items||[])}catch{}},60000);
 
-function init(){renderChatList();$('qsPlannerNav').onclick=()=>qsOpen('planner');$('qsFamilyNav').onclick=()=>qsOpen('family');$('createDirect').onclick=$('newDirect').onclick=()=>createRoom('direct');$('createGroup').onclick=$('newGroup').onclick=()=>createRoom('group');$('joinBtn').onclick=joinRoom;$('inviteBtn').onclick=()=>showInvite();$('copyCodeSide').onclick=()=>showInvite();$('profileBtn').onclick=profileModal;$('chatMenu').onclick=chatMenu;$('leaveRoom')?.addEventListener('click',leaveRoom);$('archiveBtn').onclick=renderArchive;$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('orbit.theme',document.body.classList.contains('light')?'light':'dark')};$('backBtn').onclick=()=>$('app').classList.remove('chat-open');$('feed').addEventListener('scroll',()=>{if($('feed').scrollTop<70)loadOlderMessages()});$('sendBtn').onclick=sendMessage;$('messageInput').oninput=()=>{autosize();postQuiet('/api/typing',{isTyping:true})};$('messageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}};$('cancelReply').onclick=()=>{state.replyTo=null;$('replyBar').classList.add('hidden')};$('emojiBtn').onclick=()=>{const v=prompt('Вставь эмодзи:', '🙂');if(v){$('messageInput').value+=v;$('messageInput').focus()}};$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{await handleFiles([...e.target.files]);$('fileInput').value='';if(state.pendingAttachments?.length)sendMessage()};$('voiceBtn').onclick=startVoice;$('searchBtn').onclick=()=>{$('searchBar').classList.toggle('hidden');$('searchInput').focus()};$('searchInput').oninput=()=>renderAll(false);$('callAudio').onclick=()=>startCall('audio');$('callVideo').onclick=()=>startCall('video');$('acceptCall').onclick=acceptCall;$('declineCall').onclick=()=>{if(state.callPeer)callSignal(state.callPeer.id,'reject',{}).catch(()=>{});endCallLocal()};$('endCall').onclick=endCall;$('toggleMic').onclick=()=>toggleTrack('audio');$('toggleCamera').onclick=()=>toggleTrack('video');document.body.classList.toggle('light',localStorage.getItem('orbit.theme')!=='dark');if('Notification'in window&&Notification.permission==='default'&&localStorage.getItem('orbit.notifications')!=='asked'){Notification.requestPermission().then(()=>{});localStorage.setItem('orbit.notifications','asked')}
- try{const saved=state.sessions[0];if(saved?.token&&saved.inviteCode)openSession(saved).then(()=>{const m=current();$('myName').textContent=m?.name||saved.name;$('myStatus').textContent=m?.status||'Изменить профиль';$('myAvatar').textContent=initials(m?.name||saved.name)}).catch(()=>{})}catch{}
+async function registerPushChats(subscription){
+ const chats=state.sessions.filter(x=>x.token);
+ const targets=chats.length?chats:[null];
+ for(const chat of targets){
+  const response=await fetch('/api/push/register',{
+   method:'POST',headers:{'Content-Type':'application/json',
+    ...(chat?{Authorization:'Bearer '+chat.token}:{}),
+    ...(qsToken?{'X-Quispace-Token':qsToken}:{})},
+   body:JSON.stringify({subscription})
+  });
+  if(!response.ok)throw new Error('Не удалось подключить уведомления.');
+ }
+}
+async function clearPush(){
+ try{
+  const registration=await navigator.serviceWorker?.getRegistration('/sw.js');
+  const sub=await registration?.pushManager.getSubscription();
+  if(!sub)return;
+  const chat=state.sessions.find(x=>x.token);
+  await fetch('/api/push/unregister',{method:'POST',headers:{'Content-Type':'application/json',
+   ...(qsToken?{'X-Quispace-Token':qsToken}:{}),...(chat?{Authorization:'Bearer '+chat.token}:{})},
+   body:JSON.stringify({endpoint:sub.endpoint})});
+  await sub.unsubscribe();
+ }catch{}
+}
+async function setupPush(ask=false){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+  if(ask)toast('Этот браузер не поддерживает push-уведомления.');
+  return;
+ }
+ try{
+  if(ask&&await Notification.requestPermission()!=='granted'){
+   toast('Разреши уведомления в настройках браузера.');
+   return;
+  }
+  if(Notification.permission!=='granted')return;
+  const registration=await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+  const response=await fetch('/api/push/key');
+  const {publicKey}=await response.json();
+  if(!publicKey)throw new Error('Уведомления временно недоступны.');
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey});
+  }
+  await registerPushChats(subscription.toJSON());
+  $('pushButton').textContent='🔔 Уведомления включены';
+  if(ask)toast('Уведомления включены');
+ }catch(e){if(ask)toast(e.message||'Не удалось включить уведомления.');}
+}
+function init(){renderChatList();$('pushButton').onclick=()=>setupPush(true);setupPush();$('qsPlannerNav').onclick=()=>qsOpen('planner');$('qsFamilyNav').onclick=()=>qsOpen('family');$('createDirect').onclick=$('newDirect').onclick=()=>createRoom('direct');$('createGroup').onclick=$('newGroup').onclick=()=>createRoom('group');$('joinBtn').onclick=joinRoom;$('inviteBtn').onclick=()=>showInvite();$('copyCodeSide').onclick=()=>showInvite();$('profileBtn').onclick=profileModal;$('chatMenu').onclick=chatMenu;$('leaveRoom')?.addEventListener('click',leaveRoom);$('archiveBtn').onclick=renderArchive;$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('orbit.theme',document.body.classList.contains('light')?'light':'dark')};$('backBtn').onclick=()=>$('app').classList.remove('chat-open');$('feed').addEventListener('scroll',()=>{if($('feed').scrollTop<70)loadOlderMessages()});$('sendBtn').onclick=sendMessage;$('messageInput').oninput=()=>{autosize();postQuiet('/api/typing',{isTyping:true})};$('messageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}};$('cancelReply').onclick=()=>{state.replyTo=null;$('replyBar').classList.add('hidden')};$('emojiBtn').onclick=()=>{const v=prompt('Вставь эмодзи:', '🙂');if(v){$('messageInput').value+=v;$('messageInput').focus()}};$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{await handleFiles([...e.target.files]);$('fileInput').value='';if(state.pendingAttachments?.length)sendMessage()};$('voiceBtn').onclick=startVoice;$('searchBtn').onclick=()=>{$('searchBar').classList.toggle('hidden');$('searchInput').focus()};$('searchInput').oninput=()=>renderAll(false);$('callAudio').onclick=()=>startCall('audio');$('callVideo').onclick=()=>startCall('video');$('acceptCall').onclick=acceptCall;$('declineCall').onclick=()=>{if(state.callPeer)callSignal(state.callPeer.id,'reject',{}).catch(()=>{});endCallLocal()};$('endCall').onclick=endCall;$('toggleMic').onclick=()=>toggleTrack('audio');$('toggleCamera').onclick=()=>toggleTrack('video');document.body.classList.toggle('light',localStorage.getItem('orbit.theme')!=='dark');
+ try{const saved=state.sessions[0];if(saved?.token&&saved.inviteCode)openSession(saved).then(()=>{const target=new URLSearchParams(location.search).get('open');
+ if(target==='family'||target==='planner'){history.replaceState(null,'','/');qsOpen(target);}const m=current();$('myName').textContent=m?.name||saved.name;$('myStatus').textContent=m?.status||'Изменить профиль';$('myAvatar').textContent=initials(m?.name||saved.name)}).catch(()=>{})}catch{}
 }
 init();
 })();
