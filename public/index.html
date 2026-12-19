@@ -89,6 +89,7 @@ body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;
 .qs-done .qs-state{background:#4da99032}
 .qs-privacy summary{cursor:pointer}
 @media(max-width:600px){.ai-view{padding:14px}.qs-task,.qs-child{gap:8px;padding:11px}}
+.qs-task-actions{display:flex;flex-wrap:wrap;gap:6px}@media(max-width:600px){.qs-task{flex-wrap:wrap}.qs-task-actions{width:100%;padding-left:34px}.qs-task-actions button{min-height:40px}.qs-toolbar button{min-height:44px}}
 </style>
 </head>
 <body class="light">
@@ -430,7 +431,7 @@ function qsTaskList(root,title,items,refresh,readOnly=false){
  hero.append(progress,createText('div','qs-progress-label','Выполнено '+done+' из '+items.length));
  const actions=createText('div','qs-toolbar');
  if(!readOnly){
-  const add=qsButton('＋ Добавить задачу',qsTaskForm);
+  const add=qsButton('＋ Добавить задачу',()=>qsTaskForm());
   add.classList.add('primary');
   actions.append(add);
  }
@@ -470,7 +471,9 @@ function qsTaskList(root,title,items,refresh,readOnly=false){
      if(!confirm('Удалить задачу?'))return;
      try{await qsApi('tasks/action',{id:task.id,action:'delete'});refresh();}catch(e){toast(e.message);}
     });
-    card.append(toggle,copy,remove);
+    const edit=qsButton('Изменить',()=>qsTaskForm(task));
+    const taskActions=createText('div','qs-task-actions');taskActions.append(edit,remove);
+    card.append(toggle,copy,taskActions);
    }
    section.append(card);
   }
@@ -482,17 +485,19 @@ function qsTaskList(root,title,items,refresh,readOnly=false){
   root.append(info);
  }
 }
-function qsTaskForm(){
- const root=qsScreen('Новая задача');
+function qsTaskForm(task=null){
+ if(typeof task==='string')task={title:task};
+ const root=qsScreen(task?.id?'Изменить задачу':'Новая задача');
  const form=createText('section','qs-section');
- const title=qsInput('Название'),kind=qsSelect('Тип',[['task','Задача'],['event','Событие']]);
+ const title=qsInput('Название','text',task?.title||''),kind=qsSelect('Тип',[['task','Задача'],['event','Событие']]);
  const subject=qsInput('Предмет (необязательно)'),due=qsInput('Дата (необязательно)','date'),dueTime=qsInput('Время (необязательно)','time');
  const remind=qsSelect('Напомнить',[['0','Нет'],['1','За час (пока открыт QuiSpace)']]);
+ if(task){kind.input.value=task.kind||'task';subject.input.value=task.subject||'';due.input.value=(task.due||'').slice(0,10);dueTime.input.value=(task.due||'').slice(11,16);remind.input.value=task.remind?'1':'0';}
  const save=qsButton('Сохранить',async()=>{
   try{
    if(dueTime.input.value&&!due.input.value)return toast('Укажи дату для выбранного времени.');
    if(remind.input.value==='1'&&(!due.input.value||!dueTime.input.value))return toast('Для напоминания укажи дату и время.');
-   await qsApi('tasks/create',{title:title.input.value,kind:kind.input.value,subject:subject.input.value,
+   await qsApi(task?.id?'tasks/update':'tasks/create',{id:task?.id,title:title.input.value,kind:kind.input.value,subject:subject.input.value,
     due:due.input.value+(dueTime.input.value?'T'+dueTime.input.value:''),remind:remind.input.value==='1'});
    qsOpen('planner');
   }catch(e){toast(e.message);}

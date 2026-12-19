@@ -48,6 +48,16 @@ module.exports = function({db,crypto,now,sha256,clean,readJson,json,rateAuth}) {
   db.prepare('INSERT INTO qs_tasks VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(id,me.id,me.id,'private',kind,title,subject,due||null,b.remind?1:0,0,now());
   json(res,201,{id});return true;
  }
+ if(method==='POST'&&route==='/api/qs/tasks/update'){
+  const b=await readJson(req);
+  const row=db.prepare('SELECT id FROM qs_tasks WHERE id=? AND owner_id=?').get(String(b.id||''),me.id);
+  if(!row){json(res,404,{error:'Задача не найдена.'});return true;}
+  const title=clean(b.title,180),subject=clean(b.subject,50),due=String(b.due||'');
+  if(!title){json(res,400,{error:'Укажи название.'});return true;}
+  if(due&&!/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(due)){json(res,400,{error:'Некорректная дата.'});return true;}
+  db.prepare('UPDATE qs_tasks SET title=?,subject=?,due=?,kind=?,remind=? WHERE id=?').run(title,subject,due||null,b.kind==='event'?'event':'task',b.remind?1:0,row.id);
+  json(res,200,{ok:true});return true;
+ }
  if(method==='POST'&&route==='/api/qs/tasks/action'){const b=await readJson(req);const row=db.prepare('SELECT * FROM qs_tasks WHERE id=? AND owner_id=?').get(String(b.id||''),me.id);if(!row){json(res,404,{error:'Задача не найдена или её может изменить только владелец.'});return true;}if(b.action==='toggle')db.prepare('UPDATE qs_tasks SET completed=? WHERE id=?').run(typeof b.completed==='boolean'?Number(b.completed):row.completed?0:1,row.id);else if(b.action==='delete')db.prepare('DELETE FROM qs_tasks WHERE id=?').run(row.id);else{json(res,400,{error:'Неизвестное действие.'});return true;}json(res,200,{ok:true});return true;}
  if(method==='POST'&&route==='/api/qs/logout'){const raw=String(req.headers['x-quispace-token']||'');db.prepare('DELETE FROM qs_sessions WHERE token_hash=?').run(sha256(raw));json(res,200,{ok:true});return true;}
  json(res,404,{error:'Маршрут не найден.'});return true;
