@@ -15,6 +15,9 @@ module.exports = function ({db, readJson, json, getSession, profileSession}) {
   member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   PRIMARY KEY(endpoint,member_id)
  );`);
+ if(!db.prepare('PRAGMA table_info(push_chats)').all().some(column=>column.name==='muted')){
+  db.exec('ALTER TABLE push_chats ADD COLUMN muted INTEGER NOT NULL DEFAULT 0');
+ }
 
  async function send(rows, payload){
   if(!enabled)return;
@@ -30,11 +33,13 @@ module.exports = function ({db, readJson, json, getSession, profileSession}) {
  function message(roomId,senderId){
   const rows=db.prepare(`SELECT DISTINCT d.endpoint,d.subscription FROM push_devices d
    JOIN push_chats c ON c.endpoint=d.endpoint JOIN members m ON m.id=c.member_id
-   WHERE m.room_id=? AND m.id<>? AND m.left_at IS NULL`).all(roomId,senderId);
+   WHERE m.room_id=? AND m.id<>? AND m.left_at IS NULL AND c.muted=0`).all(roomId,senderId);
   void send(rows,{title:'Новое сообщение',body:'Открой QuiSpace, чтобы прочитать сообщение.',url:'/'});
  }
- function tasksAdded(userId,count){
-  const rows=db.prepare('SELECT endpoint,subscription FROM push_devices WHERE user_id=?').all(userId);
+ function tasksAdded(userId,count,roomId){
+  const rows=db.prepare(`SELECT d.endpoint,d.subscription FROM push_devices d WHERE d.user_id=?
+   AND NOT EXISTS(SELECT 1 FROM push_chats c JOIN members m ON m.id=c.member_id
+    WHERE c.endpoint=d.endpoint AND m.room_id=? AND c.muted=1)`).all(userId,roomId);
   void send(rows,{title:'Новые задачи',body:'В планере появились задачи: '+count+'.',url:'/?open=planner'});
  }
  function completed(userId){
@@ -87,7 +92,8 @@ module.exports = function ({db, readJson, json, getSession, profileSession}) {
   db.prepare(`INSERT INTO push_devices(endpoint,subscription,user_id,updated_at) VALUES(?,?,?,?)
    ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription,user_id=excluded.user_id,updated_at=excluded.updated_at`)
    .run(sub.endpoint,JSON.stringify(sub),profile?.id||null,Date.now());
-  if(chat)db.prepare('INSERT OR IGNORE INTO push_chats VALUES(?,?)').run(sub.endpoint,chat.member_id);
+  if(chat)db.prepare(`INSERT INTO push_chats(endpoint,member_id,muted) VALUES(?,?,?)
+   ON CONFLICT(endpoint,member_id) DO UPDATE SET muted=excluded.muted`).run(sub.endpoint,chat.member_id,b.muted?1:0);
   json(res,200,{ok:true});return true;
  }
  return {handle,message,completed,tasksAdded};
