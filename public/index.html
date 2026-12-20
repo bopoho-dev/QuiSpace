@@ -131,6 +131,16 @@ body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;
  .composer textarea{min-width:0;font-size:16px}
  .hint span:first-child{display:none}
 }
+
+.qs-profile-preview{display:flex;align-items:center;gap:16px;padding:20px;border-radius:18px;color:white;min-width:0}
+.qs-profile-avatar{width:72px;height:72px;border-radius:24px;background:#ffffff35;display:grid;place-items:center;flex:none;font-size:28px;font-weight:800;overflow:hidden}
+.qs-profile-avatar img,.qs-child .avatar img{width:100%;height:100%;object-fit:cover}.qs-child .avatar{overflow:hidden}
+.qs-profile-copy{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.qs-profile-copy strong{font-size:20px}.qs-profile-copy small{color:#ffffffdc}
+.qs-profile-form input[type=color]{height:52px;padding:5px;cursor:pointer}
+.qs-profile-form input[type=file]{max-width:100%}
+.qs-profile-form .qs-toolbar{margin-top:16px}
+.qs-auth-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 </style>
 </head>
 <body class="light">
@@ -138,14 +148,14 @@ body.light .qs-section,body.light .qs-task,body.light .qs-child{background:#fff;
  <div class="brand" style="padding:0"><span class="brand-mark">✧</span> QuiSpace</div>
  <h1>Всё важное для учёбы — рядом.</h1><p>Создай чат с близкими или войди по коду, который тебе прислали. Затем открой планер и настрой свою семью.</p>
  <div class="field"><label>ТВОЁ ИМЯ</label><input id="displayName" maxlength="32" placeholder="Например, Алексей"></div>
- <div class="login-actions"><button id="createDirect" class="btn primary">＋ Создать личный чат</button><button id="createGroup" class="btn">＋ Создать групповой чат</button></div>
+ <div class="login-actions"><button id="openAccount" class="btn">Войти в профиль QuiSpace</button><button id="createDirect" class="btn primary">＋ Создать личный чат</button><button id="createGroup" class="btn">＋ Создать групповой чат</button></div>
  <div class="field" style="margin-top:20px"><label>КОД ПРИГЛАШЕНИЯ</label><input id="inviteInput" placeholder="Вставь код от собеседника"></div>
  <button id="joinBtn" class="btn" style="width:100%">Войти в чат →</button><div id="authError" class="auth-error"></div>
 </section></div>
 <div id="app" class="app hidden">
  <aside class="sidebar panel">
   <div class="brand"><span class="brand-mark">✧</span> QuiSpace</div>
-  <div class="sidebar-head"><div class="small-label">МОИ ЧАТЫ</div><div class="toolbar-row"><button id="newDirect" class="btn small" style="flex:1">＋ Личный</button><button id="newGroup" class="btn small" style="flex:1">＋ Группа</button></div></div>
+  <div class="sidebar-head"><div class="small-label">МОИ ЧАТЫ</div><div class="toolbar-row"><button id="newDirect" class="btn small" style="flex:1">＋ Личный</button><button id="newGroup" class="btn small" style="flex:1">＋ Группа</button></div><button id="joinExisting" class="btn small" style="width:100%;margin-top:8px">Войти в чат по коду</button></div>
   <div id="chatList" class="chat-list"></div>
   <div class="ai-nav"><button id="qsPlannerNav" class="ai-nav-btn" type="button">✓ Мой планер</button><button id="qsFamilyNav" class="ai-nav-btn" type="button">♧ Семья</button></div>
   <div class="sidebar-bottom"><button id="pushButton" class="btn small" type="button">🔔 Включить уведомления</button><button id="profileBtn" class="profile-button"><span id="myAvatar" class="avatar">?</span><span class="profile-copy"><b id="myName">Профиль</b><small id="myStatus">Изменить профиль</small></span><span>⚙</span></button><div class="toolbar-row"><button id="themeBtn" class="btn small" style="flex:1">◐ Тема</button><button id="archiveBtn" class="btn small" style="flex:1">Архив</button></div></div>
@@ -177,7 +187,7 @@ async function encrypt(value,key=state.key){const iv=crypto.getRandomValues(new 
 async function decrypt(msg,key=state.key){if(msg.deletedAt||!msg.ciphertext)return{ text:'Сообщение удалено' };try{const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(msg.iv)},key,un64(msg.ciphertext));const v=JSON.parse(new TextDecoder().decode(buf));return typeof v==='string'?{text:v}:v}catch{return{text:'Не удалось расшифровать сообщение'}}}
 function initials(n){return(n||'?').trim()[0]?.toUpperCase()||'?'}function time(t){return new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}function day(t){const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return'Сегодня';if(d.toDateString()===new Date(Date.now()-86400000).toDateString())return'Вчера';return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
 function authError(s){$('authError').textContent=s||'';if(s)toast(s)}
-async function createRoom(kind){let name=$('displayName').value.trim()||state.session?.name||state.sessions[0]?.name||'';if(!name){name=(prompt('Как тебя зовут?','')||'').trim()}if(!name)return authError('Сначала введи имя.');let title=kind==='direct'?'Личный чат':prompt('Название группы:','Наша группа');if(!title)return;if(kind==='direct')title='Личный чат';try{const d=await api('/api/rooms/create',{name,deviceId,kind,title},null);addSession(d);await openSession(d);showInvite(d.inviteCode)}catch(e){authError(e.message)}}
+async function createRoom(kind){let name=$('displayName').value.trim()||state.session?.name||state.sessions[0]?.name||qsMe?.name||'';if(!name){name=(prompt('Как тебя зовут?','')||'').trim()}if(!name)return authError('Сначала введи имя.');let title=kind==='direct'?'Личный чат':prompt('Название группы:','Наша группа');if(!title)return;if(kind==='direct')title='Личный чат';try{const d=await api('/api/rooms/create',{name,deviceId,kind,title},null);addSession(d);await openSession(d);showInvite(d.inviteCode)}catch(e){authError(e.message)}}
 async function joinRoom(){const name=$('displayName').value.trim(),inviteCode=$('inviteInput').value.trim();if(!name||!inviteCode)return authError('Введи имя и код приглашения.');try{const d=await api('/api/rooms/join',{name,inviteCode,deviceId},null);addSession(d);await openSession(d)}catch(e){authError(e.message)}}
 function addSession(s){const i=state.sessions.findIndex(x=>x.roomId===s.roomId);if(i>=0)state.sessions.splice(i,1);state.sessions.unshift(s);saveSessions()}
 function showChatApp(){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden')}
@@ -408,8 +418,8 @@ setInterval(syncPlannerInbox,12000);
 let qsToken=localStorage.getItem('quispace.account.token')||'',qsMe=null,qsChildren=[],qsParents=[];
 async function qsApi(path,body){const r=await fetch('/api/qs/'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(qsToken?{'X-Quispace-Token':qsToken}:{})},body:body===undefined?undefined:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error||'Ошибка'),{status:r.status});return d}
 function qsButton(text,handler){const b=createText('button','btn small',text);b.type='button';b.onclick=handler;return b}
-function qsInput(label,type='text',value=''){const wrap=createText('div','field');wrap.append(createText('label','',label));const i=document.createElement('input');i.type=type;i.value=value;wrap.append(i);return {wrap,input:i}}
-function qsSelect(label,options){const wrap=createText('div','field');wrap.append(createText('label','',label));const select=document.createElement('select');for(const [v,t] of options){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}wrap.append(select);return {wrap,input:select}}
+function qsInput(label,type='text',value=''){const wrap=createText('div','field'),caption=createText('label','',label);const i=document.createElement('input');i.id='qs-field-'+crypto.randomUUID();caption.htmlFor=i.id;i.type=type;i.value=value;wrap.append(caption,i);return {wrap,input:i}}
+function qsSelect(label,options){const wrap=createText('div','field'),caption=createText('label','',label);const select=document.createElement('select');select.id='qs-field-'+crypto.randomUUID();caption.htmlFor=select.id;wrap.append(caption);for(const [v,t] of options){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}wrap.append(select);return {wrap,input:select}}
 function qsScreen(title){
  $('app').classList.add('chat-open');state.view='qs';
  document.querySelector('.chat-content').classList.add('hidden');
@@ -421,7 +431,7 @@ function qsScreen(title){
  return root;
 }
 async function qsOpen(view,child=null,sync=true){
- const root=qsScreen(child?.name||(view==='family'?'Семья':'Мой планер'));
+ const root=qsScreen(child?.name||(view==='family'?'Семья':view==='profile'?'Мой профиль':'Мой планер'));
  if(!qsToken){qsLogin(root,view);return;}
  try{
   const d=await qsApi('me');
@@ -431,6 +441,8 @@ async function qsOpen(view,child=null,sync=true){
    const {items}=await qsApi('children/'+child.id+'/tasks');
    root.append(qsButton('← Семья',()=>qsOpen('family')));
    qsTaskList(root,child.name,items,()=>qsOpen('family',child),true);
+  }else if(view==='profile'){
+   qsProfile(root,d.profile,d.username);
   }else if(view==='family'){
    qsFamily(root);
   }else{
@@ -448,11 +460,138 @@ async function qsOpen(view,child=null,sync=true){
   }
  }
 }
-function qsLogin(root,view){root.append(createText('h2','','Профиль QuiSpace'),createText('p','', 'Создай свой профиль или войди по личному коду. Входящие сообщения в личных чатах обрабатываются QuiSpace и при необходимости Groq, чтобы добавить поручения в твой планер.'));root.append(createText('div','qs-guide','Как начать: 1. Укажи имя и выбери роль. 2. Сохрани личный код. 3. В разделе «Семья» соедини профили родителя и ребёнка.'));const name=qsInput('Имя'),role=qsSelect('Кто ты?', [['parent','Родитель'],['child','Ребёнок']]),code=qsInput('Личный код профиля');root.append(name.wrap,role.wrap,qsButton('Создать профиль',async()=>{try{const d=await qsApi('register',{name:name.input.value,role:role.input.value});qsToken=d.token;localStorage.setItem('quispace.account.token',qsToken);root.replaceChildren(createText('h2','','Сохрани свой личный код'),createText('p','','Это ключ от твоего профиля. Покажи его только себе и сохрани в надёжном месте: восстановить потерянный код нельзя.'),createText('div','invite-code',d.code),qsButton('Скопировать код',()=>navigator.clipboard.writeText(d.code).then(()=>toast('Код скопирован')).catch(()=>toast('Выдели код и скопируй его вручную'))),qsButton('Я сохранил код — продолжить',()=>qsOpen(view)));}catch(e){toast(e.message)}}),code.wrap,qsButton('Войти по коду',async()=>{try{const d=await qsApi('login',{code:code.input.value});qsToken=d.token;localStorage.setItem('quispace.account.token',qsToken);qsOpen(view)}catch(e){toast(e.message)}}))}
+function qsShowRecovery(root,code,view){
+ root.replaceChildren(createText('h2','','Сохрани код восстановления'),
+  createText('p','','Этот код понадобится, если забудешь пароль. Сохрани его в безопасном месте и никому не отправляй. После использования выдадим новый код.'),
+  createText('div','invite-code',code),
+  qsButton('Скопировать код',()=>navigator.clipboard.writeText(code).then(()=>toast('Скопировано')).catch(()=>toast('Выдели код и скопируй вручную.'))),
+  qsButton('Я сохранил код',()=>qsOpen(view)));
+}
+function qsLogin(root,view,mode='login'){
+ root.replaceChildren();
+ const hero=createText('header','qs-hero');
+ hero.append(createText('h2','','Профиль QuiSpace'),createText('p','','Войди или создай свой профиль.'));
+ root.append(hero);
+ const section=createText('section','qs-section');
+ const username=qsInput('Логин — латинские буквы, цифры и _');
+ username.input.autocomplete='username';
+ const password=qsInput(mode==='recover'?'Новый пароль':'Пароль','password');
+ password.input.autocomplete=mode==='login'?'current-password':'new-password';
+ const name=qsInput('Имя');
+ const role=qsSelect('Кто ты?',[['parent','Родитель'],['child','Ребёнок']]);
+ const code=qsInput(mode==='legacy'?'Старый личный код':'Код восстановления');
+ if(mode==='register')section.append(name.wrap,role.wrap);
+ if(mode!=='legacy')section.append(username.wrap,password.wrap);
+ if(mode==='recover'||mode==='legacy')section.append(code.wrap);
+ const label={login:'Войти',register:'Создать профиль',recover:'Восстановить доступ',legacy:'Войти по старому коду'}[mode];
+ const submit=qsButton(label,async()=>{
+  submit.disabled=true;
+  try{
+   const route={login:'account/login',register:'account/register',recover:'account/recover',legacy:'login'}[mode];
+   const data=await qsApi(route,{username:username.input.value.trim(),password:password.input.value,
+    name:name.input.value,role:role.input.value,recoveryCode:code.input.value,code:code.input.value});
+   qsToken=data.token;localStorage.setItem('quispace.account.token',qsToken);
+   if(data.recoveryCode)qsShowRecovery(root,data.recoveryCode,view);else qsOpen(view);
+  }catch(e){toast(e.message);submit.disabled=false;}
+ });
+ submit.classList.add('primary');
+ section.append(submit);
+ const nav=createText('div','qs-auth-nav');
+ if(mode!=='login')nav.append(qsButton('Войти',()=>qsLogin(root,view,'login')));
+ if(mode!=='register')nav.append(qsButton('Создать профиль',()=>qsLogin(root,view,'register')));
+ if(mode!=='recover')nav.append(qsButton('Забыл пароль',()=>qsLogin(root,view,'recover')));
+ if(mode!=='legacy')nav.append(qsButton('Вход по старому коду',()=>qsLogin(root,view,'legacy')));
+ section.append(nav);root.append(section);
+}
+function qsProfile(root,profile,username){
+ const hero=createText('header','qs-hero');
+ hero.append(createText('h2','','Мой профиль'),createText('p','','Добавь фото, имя и описание.'));
+ const form=createText('section','qs-section qs-profile-form');
+ const preview=createText('div','qs-profile-preview');
+ const avatar=createText('div','qs-profile-avatar');
+ const text=createText('div','qs-profile-copy');
+ const previewName=createText('strong','',qsMe.name);
+ const previewBio=createText('small','','');
+ text.append(previewName,previewBio);preview.append(avatar,text);
+ let avatarData=profile?.avatar||'';
+ const name=qsInput('Имя','text',qsMe.name);
+ name.input.maxLength=32;
+ const bio=qsInput('О себе','text',profile?.bio||'');
+ bio.input.maxLength=140;
+ const color=qsInput('Цвет профиля','color',profile?.accent||'#7063da');
+ const photo=qsInput('Фотография','file');
+ photo.input.accept='image/jpeg,image/png,image/webp';
+ function updatePreview(){
+  preview.style.backgroundColor=color.input.value;
+  previewName.textContent=name.input.value.trim()||'Твоё имя';
+  previewBio.textContent=bio.input.value.trim()||'Твой профиль QuiSpace';
+  avatar.replaceChildren();
+  if(avatarData){
+   const image=document.createElement('img');
+   image.src=avatarData;image.alt='Фото профиля';
+   avatar.append(image);
+  }else avatar.textContent=initials(name.input.value);
+ }
+ name.input.addEventListener('input',updatePreview);
+ bio.input.addEventListener('input',updatePreview);
+ color.input.addEventListener('input',updatePreview);
+ photo.input.addEventListener('change',async()=>{
+  const file=photo.input.files?.[0];
+  if(!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){
+   photo.input.value='';return toast('Выбери фото JPEG, PNG или WebP размером до 8 МБ.');
+  }
+  const url=URL.createObjectURL(file);
+  try{
+   const image=new Image();
+   image.src=url;
+   await image.decode();
+   const canvas=document.createElement('canvas');
+   canvas.width=192;canvas.height=192;
+   const context=canvas.getContext('2d');
+   if(!context)throw new Error('canvas unavailable');
+   const side=Math.min(image.naturalWidth,image.naturalHeight);
+   context.fillStyle='#ffffff';context.fillRect(0,0,192,192);
+   context.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,192,192);
+   avatarData=canvas.toDataURL('image/jpeg',0.82);
+   updatePreview();
+  }catch{toast('Не удалось прочитать фото.');}
+  finally{URL.revokeObjectURL(url);}
+ });
+ const removePhoto=qsButton('Убрать фото',()=>{avatarData='';photo.input.value='';updatePreview();});
+ const save=qsButton('Сохранить',async()=>{
+  save.disabled=true;
+  try{
+   await qsApi('profile',{name:name.input.value,bio:bio.input.value,accent:color.input.value,avatar:avatarData});
+   toast('Профиль сохранён');qsOpen('family');
+  }catch(e){toast(e.message);save.disabled=false;}
+ });
+ save.classList.add('primary');
+ const actions=createText('div','qs-toolbar');
+ actions.append(save,qsButton('Отмена',()=>qsOpen('family')));
+ form.append(preview,name.wrap,bio.wrap,color.wrap,photo.wrap,removePhoto,actions);
+ root.append(hero,form);
+ if(username){
+  root.append(createText('p','qs-muted','Логин: '+username));
+ }else{
+  const account=createText('section','qs-section');
+  account.append(createText('h3','','Вход по паролю'),createText('p','qs-muted','Добавь логин и пароль к существующему профилю.'));
+  const login=qsInput('Логин — латинские буквы, цифры и _'),password=qsInput('Пароль от 10 символов','password');
+  const set=qsButton('Настроить вход',async()=>{
+   set.disabled=true;
+   try{
+    const data=await qsApi('account/setup',{username:login.input.value.trim(),password:password.input.value});
+    qsShowRecovery(root,data.recoveryCode,'profile');
+   }catch(e){toast(e.message);set.disabled=false;}
+  });
+  account.append(login.wrap,password.wrap,set);root.append(account);
+ }
+ updatePreview();
+}
 function qsFamily(root){
  const hero=createText('header','qs-hero');
  hero.append(createText('h2','','Семья'),createText('p','',qsMe.name+' · '+(qsMe.role==='parent'?'родитель':'ребёнок')));
- root.append(hero);
+ root.append(hero,qsButton('✎ Настроить мой профиль',()=>qsOpen('profile')));
  if(qsMe.role==='parent'){
   const kids=createText('section','qs-section');
   kids.append(createText('h3','','Мои дети'));
@@ -462,7 +601,14 @@ function qsFamily(root){
    card.className='qs-child';
    const name=createText('span','qs-child-name');
    name.append(createText('strong','',child.name),createText('small','','Посмотреть задачи'));
-   card.append(createText('span','avatar',initials(child.name)),name,createText('span','','›'));
+   const childAvatar=createText('span','avatar',initials(child.name));
+   childAvatar.style.background=child.accent||'#7063da';
+   if(child.avatar){
+    const image=document.createElement('img');image.src=child.avatar;image.alt='';
+    childAvatar.replaceChildren(image);
+   }
+   if(child.bio)name.append(createText('small','',child.bio));
+   card.append(childAvatar,name,createText('span','','›'));
    kids.append(card);
   }
   root.append(kids);
@@ -680,7 +826,16 @@ function showPushHelp(message,canTest=false){
  const close=createText('button','btn','Закрыть');
  close.onclick=()=>root.replaceChildren();modal.append(close);back.append(modal);root.append(back);
 }
-function init(){renderChatList();$('pushButton').onclick=()=>setupPush(true);setupPush();$('qsPlannerNav').onclick=()=>qsOpen('planner');$('qsFamilyNav').onclick=()=>qsOpen('family');$('createDirect').onclick=$('newDirect').onclick=()=>createRoom('direct');$('createGroup').onclick=$('newGroup').onclick=()=>createRoom('group');$('joinBtn').onclick=joinRoom;$('inviteBtn').onclick=()=>showInvite();$('copyCodeSide').onclick=()=>showInvite();$('profileBtn').onclick=profileModal;$('chatMenu').onclick=chatMenu;$('leaveRoom')?.addEventListener('click',leaveRoom);$('archiveBtn').onclick=renderArchive;$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('orbit.theme',document.body.classList.contains('light')?'light':'dark')};$('backBtn').onclick=()=>$('app').classList.remove('chat-open');$('feed').addEventListener('scroll',()=>{if($('feed').scrollTop<70)loadOlderMessages()});$('sendBtn').onclick=sendMessage;$('messageInput').oninput=()=>{autosize();postQuiet('/api/typing',{isTyping:true})};$('messageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}};$('cancelReply').onclick=()=>{state.replyTo=null;$('replyBar').classList.add('hidden')};$('emojiBtn').onclick=()=>{const v=prompt('Вставь эмодзи:', '🙂');if(v){$('messageInput').value+=v;$('messageInput').focus()}};$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{await handleFiles([...e.target.files]);$('fileInput').value='';if(state.pendingAttachments?.length)sendMessage()};$('voiceBtn').onclick=startVoice;$('searchBtn').onclick=()=>{$('searchBar').classList.toggle('hidden');$('searchInput').focus()};$('searchInput').oninput=()=>renderAll(false);$('callAudio').onclick=()=>startCall('audio');$('callVideo').onclick=()=>startCall('video');$('acceptCall').onclick=acceptCall;$('declineCall').onclick=()=>{if(state.callPeer)callSignal(state.callPeer.id,'reject',{}).catch(()=>{});endCallLocal()};$('endCall').onclick=endCall;$('toggleMic').onclick=()=>toggleTrack('audio');$('toggleCamera').onclick=()=>toggleTrack('video');document.body.classList.toggle('light',localStorage.getItem('orbit.theme')!=='dark');
+function init(){renderChatList();
+ $('openAccount').onclick=()=>{showChatApp();qsOpen('planner');};
+ $('joinExisting').onclick=async()=>{
+  const name=qsMe?.name||state.session?.name||state.sessions[0]?.name||(prompt('Как тебя зовут?')||'').trim();
+  if(!name)return;
+  const inviteCode=(prompt('Введи код приглашения в чат:')||'').trim();
+  if(!inviteCode)return;
+  try{const d=await api('/api/rooms/join',{name,inviteCode,deviceId},null);addSession(d);await openSession(d);}
+  catch(e){toast(e.message);}
+ };$('pushButton').onclick=()=>setupPush(true);setupPush();$('qsPlannerNav').onclick=()=>qsOpen('planner');$('qsFamilyNav').onclick=()=>qsOpen('family');$('createDirect').onclick=$('newDirect').onclick=()=>createRoom('direct');$('createGroup').onclick=$('newGroup').onclick=()=>createRoom('group');$('joinBtn').onclick=joinRoom;$('inviteBtn').onclick=()=>showInvite();$('copyCodeSide').onclick=()=>showInvite();$('profileBtn').onclick=()=>state.session?profileModal():qsOpen('profile');$('chatMenu').onclick=chatMenu;$('leaveRoom')?.addEventListener('click',leaveRoom);$('archiveBtn').onclick=renderArchive;$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('orbit.theme',document.body.classList.contains('light')?'light':'dark')};$('backBtn').onclick=()=>$('app').classList.remove('chat-open');$('feed').addEventListener('scroll',()=>{if($('feed').scrollTop<70)loadOlderMessages()});$('sendBtn').onclick=sendMessage;$('messageInput').oninput=()=>{autosize();postQuiet('/api/typing',{isTyping:true})};$('messageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}};$('cancelReply').onclick=()=>{state.replyTo=null;$('replyBar').classList.add('hidden')};$('emojiBtn').onclick=()=>{const v=prompt('Вставь эмодзи:', '🙂');if(v){$('messageInput').value+=v;$('messageInput').focus()}};$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{await handleFiles([...e.target.files]);$('fileInput').value='';if(state.pendingAttachments?.length)sendMessage()};$('voiceBtn').onclick=startVoice;$('searchBtn').onclick=()=>{$('searchBar').classList.toggle('hidden');$('searchInput').focus()};$('searchInput').oninput=()=>renderAll(false);$('callAudio').onclick=()=>startCall('audio');$('callVideo').onclick=()=>startCall('video');$('acceptCall').onclick=acceptCall;$('declineCall').onclick=()=>{if(state.callPeer)callSignal(state.callPeer.id,'reject',{}).catch(()=>{});endCallLocal()};$('endCall').onclick=endCall;$('toggleMic').onclick=()=>toggleTrack('audio');$('toggleCamera').onclick=()=>toggleTrack('video');document.body.classList.toggle('light',localStorage.getItem('orbit.theme')!=='dark');
  try{const saved=state.sessions[0];if(saved?.token&&saved.inviteCode)openSession(saved).then(()=>{const target=new URLSearchParams(location.search).get('open');
  if(target==='family'||target==='planner'){history.replaceState(null,'','/');qsOpen(target);}const m=current();$('myName').textContent=m?.name||saved.name;$('myStatus').textContent=m?.status||'Изменить профиль';$('myAvatar').textContent=initials(m?.name||saved.name)}).catch(()=>{})}catch{}
 }
